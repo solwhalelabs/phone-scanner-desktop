@@ -30,12 +30,12 @@ jobs:
       matrix:
         include:
           - name: macos-arm64
-            runner: macos-latest
+            runner: ubuntu-latest
             goos: darwin
             goarch: arm64
             ext: ""
           - name: macos-amd64
-            runner: macos-latest
+            runner: ubuntu-latest
             goos: darwin
             goarch: amd64
             ext: ""
@@ -66,6 +66,7 @@ jobs:
           OUT="dist/solwhale-phone-scanner-${{ matrix.name }}${{ matrix.ext }}"
           go build -trimpath -ldflags="-s -w" -o "$OUT" .
           ls -lh "$OUT"
+          if command -v file >/dev/null 2>&1; then file "$OUT"; fi
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -92,4 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${{ github.ref_name }}" release-assets/*             --draft             --title "SolWhale Labs Phone Scanner ${{ github.ref_name }}"             --notes "Local-only desktop phone scanner binaries for macOS, Windows, and Linux. Draft release pending QA review."
+          gh release create "${{ github.ref_name }}" release-assets/* \
+            --draft \
+            --title "SolWhale Labs Phone Scanner ${{ github.ref_name }}" \
+            --notes "Local-only desktop phone scanner binaries for macOS, Windows, and Linux. Draft release pending QA review."
