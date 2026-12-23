@@ -178,7 +178,7 @@ func ListenAndServe(ctx context.Context, addr string, openBrowser bool, srv *Ser
 		return err
 	}
 	url := fmt.Sprintf("http://%s/", ln.Addr().String())
-	fmt.Printf("SolWhale Labs Phone Scanner running locally at %s\n", url)
+	fmt.Printf("NullSpy (by SolWhale Labs) running locally at %s\n", url)
 	fmt.Println("Nothing leaves your computer. Press Ctrl+C to stop.")
 
 	httpServer := &http.Server{

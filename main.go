@@ -22,6 +22,10 @@ func main() {
 	jsonOut := flag.Bool("json", false, "Print CLI results as JSON")
 	noBrowser := flag.Bool("no-browser", false, "Start local web UI without opening the browser")
 	addr := flag.String("addr", "127.0.0.1:0", "Local bind address (127.0.0.1 only)")
+	flag.Usage = func() {
+		fmt.Fprintf(os.Stderr, "NullSpy (by SolWhale Labs) — local-only iPhone & Android spyware scanner\n\nUsage:\n")
+		flag.PrintDefaults()
+	}
 	flag.Parse()
 
 	domIdx, err := indicators.LoadDomainIndex()
@@ -62,7 +66,7 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 		if asJSON {
 			printJSON(report)
 		} else {
-			fmt.Printf("=== iPhone Backup: %s ===\n", report.BackupPath)
+			fmt.Printf("=== NullSpy · iPhone Backup: %s ===\n", report.BackupPath)
 			if report.Encrypted {
 				fmt.Printf("Status: ENCRYPTED — %s\n", report.Message)
 			} else {
@@ -93,7 +97,7 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 		if asJSON {
 			printJSON(report)
 		} else {
-			fmt.Printf("=== App Privacy Report: %s ===\n", ndjsonPath)
+			fmt.Printf("=== NullSpy · App Privacy Report: %s ===\n", ndjsonPath)
 			fmt.Printf("Lines: %d | Unique domains: %d | Matches: %d\n",
 				report.LinesParsed, report.UniqueDomains, len(report.Matches))
 			for _, m := range report.Matches {
@@ -113,7 +117,7 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 		if asJSON {
 			printJSON(report)
 		} else {
-			fmt.Println("=== Android ADB Scan ===")
+			fmt.Println("=== NullSpy · Android ADB Scan ===")
 			if report.Message != "" {
 				fmt.Printf("Status: %s — %s\n", report.Status, report.Message)
 			} else {

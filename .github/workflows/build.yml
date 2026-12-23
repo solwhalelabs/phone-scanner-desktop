@@ -63,15 +63,15 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
-          OUT="dist/solwhale-phone-scanner-${{ matrix.name }}${{ matrix.ext }}"
+          OUT="dist/nullspy-desktop-${{ matrix.name }}${{ matrix.ext }}"
           go build -trimpath -ldflags="-s -w" -o "$OUT" .
           ls -lh "$OUT"
           if command -v file >/dev/null 2>&1; then file "$OUT"; fi
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: solwhale-phone-scanner-${{ matrix.name }}
-          path: dist/solwhale-phone-scanner-${{ matrix.name }}${{ matrix.ext }}
+          name: nullspy-desktop-${{ matrix.name }}
+          path: dist/nullspy-desktop-${{ matrix.name }}${{ matrix.ext }}
           if-no-files-found: error
 
   draft-release:
@@ -94,6 +94,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${{ github.ref_name }}" release-assets/* \
+            --repo "${{ github.repository }}" \
             --draft \
-            --title "SolWhale Labs Phone Scanner ${{ github.ref_name }}" \
-            --notes "Local-only desktop phone scanner binaries for macOS, Windows, and Linux. Draft release pending QA review."
+            --title "NullSpy Desktop ${{ github.ref_name }}" \
+            --notes "Local-only NullSpy desktop binaries (by SolWhale Labs) for macOS, Windows, and Linux. Draft release pending QA review."
