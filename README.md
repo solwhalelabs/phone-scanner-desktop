@@ -3,7 +3,7 @@
 Local-only desktop utility for checking iPhone backups, iPhone App Privacy Reports (`.ndjson`), and connected Android devices (via ADB) on your own computer.
 
 - **Zero cloud upload:** Everything runs locally on `127.0.0.1`. No telemetry, no accounts, no network calls during scans.
-- **Embedded indicators:** Includes the 1,438 Amnesty Tech NSO Pegasus domain indicators (`2021-07-18`) verbatim, plus a transparent list of known commercial Android stalkerware package identifiers.
+- **Embedded indicators:** Includes the 1,438 Amnesty Tech NSO Pegasus domain indicators (`2021-07-18`) verbatim, plus 614 verbatim Android stalkerware package identifiers from AssoEchap / Coalition Against Stalkerware.
 - **Cross-platform:** Single static Go binary (zero CGO) for macOS (Apple Silicon & Intel), Windows (`.exe`), and Linux.
 
 ## What It Checks
@@ -52,8 +52,10 @@ go test -v ./...
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o solwhale-phone-scanner .
 ```
 
-## Indicator Source
-- Amnesty International Security Lab — NSO Group Pegasus investigation (18 July 2021): `https://raw.githubusercontent.com/AmnestyTech/investigations/master/2021-07-18_nso/domains.txt`
+## Indicator Sources & Scope
+- **iPhone domain indicators (1,438 verbatim):** Amnesty International Security Lab — NSO Group Pegasus investigation (18 July 2021): `https://raw.githubusercontent.com/AmnestyTech/investigations/master/2021-07-18_nso/domains.txt`
+- **Android stalkerware package indicators (614 verbatim exact package IDs):** AssoEchap / Coalition Against Stalkerware — `https://github.com/AssoEchap/stalkerware-indicators` (commit `426156175adc84af7fbdd41486c046f9ecb40436`, dated `2026-10-20`, `ioc.yaml`).
+- **Scope note:** No match does not prove a device is uncompromised.
 
 ## Licence
 MIT — SolWhale Labs

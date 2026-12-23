@@ -1,35 +1,2467 @@
 {
-  "source": "Known commercial spyware and stalkerware Android package indicators compiled from coalition disclosures",
-  "updated": "2026-12-23",
-  "scopeNote": "Matches installed Android package identifiers locally on your computer. Does not replace a full forensic examination.",
+  "source": "AssoEchap / Coalition Against Stalkerware (ioc.yaml, Android packages copied verbatim)",
+  "repositoryUrl": "https://github.com/AssoEchap/stalkerware-indicators",
+  "referenceUrl": "https://raw.githubusercontent.com/AssoEchap/stalkerware-indicators/426156175adc84af7fbdd41486c046f9ecb40436/ioc.yaml",
+  "upstreamCommit": "426156175adc84af7fbdd41486c046f9ecb40436",
+  "updated": "2026-10-20",
+  "count": 614,
+  "scopeNote": "Matches installed Android package identifiers locally by exact match against AssoEchap / Coalition Against Stalkerware indicators. No match does not prove a device is uncompromised.",
   "packages": [
-    { "package": "com.mspy.mspy", "label": "mSpy" },
-    { "package": "com.mspy.lite", "label": "mSpy Lite" },
-    { "package": "com.flexispy.main", "label": "FlexiSPY" },
-    { "package": "com.android.system.flexispy", "label": "FlexiSPY" },
-    { "package": "com.cocospy.app", "label": "Cocospy" },
-    { "package": "com.spyic.app", "label": "Spyic" },
-    { "package": "com.hoverwatch.app", "label": "Hoverwatch" },
-    { "package": "com.refog.hoverwatch", "label": "Hoverwatch" },
-    { "package": "com.cerberusapp.cerberus", "label": "Cerberus" },
-    { "package": "com.lsdroid.cerberus", "label": "Cerberus" },
-    { "package": "com.thetruthspy.app", "label": "TheTruthSpy" },
-    { "package": "com.ispyoo.app", "label": "iSpyoo" },
-    { "package": "com.spyzie.app", "label": "Spyzie" },
-    { "package": "com.clevguard.kidsguardpro", "label": "KidsGuard Pro" },
-    { "package": "com.umobix.app", "label": "uMobix" },
-    { "package": "com.eyezy.app", "label": "eyeZy" },
-    { "package": "com.xnspy.app", "label": "XNSPY" },
-    { "package": "com.spyera.app", "label": "Spyera" },
-    { "package": "com.copy9.app", "label": "Copy9" },
-    { "package": "com.mobiletrackerfree.app", "label": "Mobile Tracker" },
-    { "package": "com.trackview.app", "label": "TrackView" },
-    { "package": "com.highstermobile.app", "label": "Highster Mobile" },
-    { "package": "com.mobistealth.app", "label": "Mobistealth" },
-    { "package": "com.spyhuman.app", "label": "SpyHuman" },
-    { "package": "com.shadowspy.app", "label": "ShadowSpy" },
-    { "package": "com.reptilicus.app", "label": "Reptilicus" },
-    { "package": "com.letmespy.app", "label": "LetMeSpy" },
-    { "package": "com.spyfone.app", "label": "SpyFone" }
+    {
+      "package": "a.tck.lvmchi",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "afs.hbmoczc",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "ahmyth.mine.king.ahmyth",
+      "label": "Ahmyth"
+    },
+    {
+      "package": "Aktualizacja.apps",
+      "label": "Spyone"
+    },
+    {
+      "package": "and.GuardTrial",
+      "label": "MobiStealth"
+    },
+    {
+      "package": "and.LocatorTrial",
+      "label": "MobiStealth"
+    },
+    {
+      "package": "android.helper.system",
+      "label": "mSpy"
+    },
+    {
+      "package": "android.sys.process",
+      "label": "mSpy"
+    },
+    {
+      "package": "apk.keylogger",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "apk.kgl",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "apk.kwoapsnde",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "apk.screenshotrecorder",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "app.childsafetytracker",
+      "label": "EasyLogger"
+    },
+    {
+      "package": "app.cybrook.trackvieo",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackviep",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackvieq",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackvier",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackvies",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackviet",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackvieu",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackviev",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackview",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackviex",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackviey",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trackviez",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.cybrook.trustserv",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.EasyLogger",
+      "label": "EasyLogger"
+    },
+    {
+      "package": "app.Elogger",
+      "label": "EasyLogger"
+    },
+    {
+      "package": "app.everspy.ru",
+      "label": "Everspy"
+    },
+    {
+      "package": "app.lifecircle",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.seniorsafety",
+      "label": "EasyLogger"
+    },
+    {
+      "package": "app.spy24.spy24installer",
+      "label": "Spy24"
+    },
+    {
+      "package": "app.spy24.systemwifi",
+      "label": "Spy24"
+    },
+    {
+      "package": "app.trackview",
+      "label": "TrackView"
+    },
+    {
+      "package": "app.trackview.pro",
+      "label": "TrackView"
+    },
+    {
+      "package": "br.com.appfornecedor.legal",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.cloud.aplicativo",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.cloud.backup",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.daggers.gameap",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.daggers.toshtec",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.eaglespy",
+      "label": "eagleSPY"
+    },
+    {
+      "package": "br.com.galaxys.gameap",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.gamelevel.cloudv3",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.gamelevel.playstart",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.maceda.android.antifurtow",
+      "label": "AntiFurtoDroid"
+    },
+    {
+      "package": "br.com.monsthers.gameap",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.phonecell.cloud1",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.phonecell.go5ge",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.phonecell.maps",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.phonecell.radio",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.phonecell.services",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "br.com.rastreadordenamorado",
+      "label": "RastreadorDeNamorado"
+    },
+    {
+      "package": "br.com.sistema.aplicativo",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "bv.vemzye",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "city.russ.alltrackercorp",
+      "label": "AllTracker"
+    },
+    {
+      "package": "city.russ.alltrackerfamily",
+      "label": "AllTracker"
+    },
+    {
+      "package": "city.russ.alltrackerinstaller",
+      "label": "AllTracker"
+    },
+    {
+      "package": "cmf0.c3b5bm90zq.patch",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "cn.trackview.shentan",
+      "label": "TrackView"
+    },
+    {
+      "package": "com.afreesmstracker.app",
+      "label": "AppSpy"
+    },
+    {
+      "package": "com.agpstracker.app",
+      "label": "AppSpy"
+    },
+    {
+      "package": "com.aif.tracksp",
+      "label": "AiSpyer"
+    },
+    {
+      "package": "com.aisistem.instalao",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "com.aixlunro.uqfhkagb",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.aiyi.admin",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.ajygpxjy.bnthtjou",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.aleghe.hatra",
+      "label": "EasyPhoneTrack"
+    },
+    {
+      "package": "com.alienmanfc6.wheresmyandroid",
+      "label": "WheresMyDroid"
+    },
+    {
+      "package": "com.amon",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.androdid.inteernet.aa21111227",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.android.core.mngi",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngj",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngk",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngl",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngn",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngo",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngp",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngq",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngr",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngs",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngt",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngu",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngv",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngw",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngx",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngy",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mngz",
+      "label": "Snoopza"
+    },
+    {
+      "package": "com.android.core.mnt",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mnta",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntah",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntb",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntd",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mnte",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntf",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntg",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mnth",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mnti",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntj",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntk",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntl",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntm",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntn",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mnto",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntp",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntq",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntr",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mnts",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntt",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntu",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntv",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntw",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntx",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mnty",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.mntz",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.monitor",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.monitor.debug",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.monitor.null",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.core.monitornull",
+      "label": "Hoverwatch"
+    },
+    {
+      "package": "com.android.fystem.maps",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.android.innovaspy",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.android.inputmethod.latinmy",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.android.internet.a20200817",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.android.internet.a20210916",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.android.internet.a20220729",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.android.internet.a20220829",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.android.internet.a20220914",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.android.keyboardhelper",
+      "label": "mSpy"
+    },
+    {
+      "package": "com.android.omg",
+      "label": "TheOneSpy"
+    },
+    {
+      "package": "com.android.phone.dialer",
+      "label": "FlexiSpy"
+    },
+    {
+      "package": "com.android.preference.help.mole",
+      "label": "BosSpy"
+    },
+    {
+      "package": "com.android.services",
+      "label": "TheOneSpy"
+    },
+    {
+      "package": "com.android.settings.app",
+      "label": "OneSpy"
+    },
+    {
+      "package": "com.android.system.app",
+      "label": "OneSpy"
+    },
+    {
+      "package": "com.android.system.devicelogs",
+      "label": "AppMia"
+    },
+    {
+      "package": "com.android.system.maps",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.android.wifi.tracker",
+      "label": "Trackji"
+    },
+    {
+      "package": "com.androidlost",
+      "label": "AndroidLost"
+    },
+    {
+      "package": "com.androidlost.smshandler",
+      "label": "AndroidLost"
+    },
+    {
+      "package": "com.ant.spymie.keylogger",
+      "label": "Spymie"
+    },
+    {
+      "package": "com.aphonetracker.app",
+      "label": "AppSpy"
+    },
+    {
+      "package": "com.app.audiorec",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.app.call_rec_hidden",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.app.com.app.com.app.aplintal",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "com.app.insapp2",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "com.app.keylogger",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.app.recorder",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.app.remote_control",
+      "label": "TrackingSmartphone"
+    },
+    {
+      "package": "com.app.spy_call_recorder",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.app.videorec",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.apps.anti_theft",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.apps.rct.CellTrackerActivity",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.apspy.app",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.as.clipboardmanager",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.as.facecapture",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.as.gpstracker",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.as.keylogger",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.as.keylogger2",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.as.klogger",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.as.screenrecorder",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.as.urllogger",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.ass.antitheft",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.ass.ladieschildprotection",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.ass.remotesecurity",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.at.wwka",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.ati.client",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.ati.monitor",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.ati.webwatcherconsole",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.atinc.slcompanion",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.atiw.wc",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.atracker.app",
+      "label": "AppSpy"
+    },
+    {
+      "package": "com.autoforward.monitor",
+      "label": "HighsterMobile"
+    },
+    {
+      "package": "com.avi.scbase",
+      "label": "pcTattletale"
+    },
+    {
+      "package": "com.AwamiSolution.smartkeylogger",
+      "label": "SmartKeylogger"
+    },
+    {
+      "package": "com.awarenesstech.monitor",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.awarenesstech.wwpapp",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.awarenesstechnologies.sideloadedws",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.awti.slc",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.backup.tt",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.bettertomorrowapps.spyyourlovefree",
+      "label": "CouplerTracker"
+    },
+    {
+      "package": "com.bnahrrbc.kwexsnhl",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.brot.storage.work",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "com.bul.b",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.bulgakov.bug",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.bulgakov.controlphone",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.bytepioneers.coupletracker",
+      "label": "CouplerTracker"
+    },
+    {
+      "package": "com.bzbqbkya.hgozttiu",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.callhist.calltr",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.catrsy.jaluc",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.cellph.montrb",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.chaoqi.spyapp",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.cldprotect",
+      "label": "SpyHuman"
+    },
+    {
+      "package": "com.client.requestlogs",
+      "label": "ShadowSpy"
+    },
+    {
+      "package": "com.cocospy",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.connection.manager",
+      "label": "Mrecorder"
+    },
+    {
+      "package": "com.cryzp.leplluln",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.cycle.start.mess",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "com.dbzbpr.skt",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.ddiutilities.monitor",
+      "label": "HighsterMobile"
+    },
+    {
+      "package": "com.dev4playapps.whatsdeleted",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.devspark.securityotp",
+      "label": "SpySMS"
+    },
+    {
+      "package": "com.droidwatcher",
+      "label": "DroidWatcher"
+    },
+    {
+      "package": "com.dromon",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.duiyun.cocospy",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.duiyun.cocospy.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.duiyun.fonemonitor",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.duiyun.spyic",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.duiyun.spyine",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.duiyun.spyzie",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.dy.spyzie.v4",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.elpatr.woac",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.epasufob.kybavfgt",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.epbzrqcg.syzzkuqx",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.ernell.thht",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.example.ghazi.sms",
+      "label": "SpyAppGhazi"
+    },
+    {
+      "package": "com.example.hellospy",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.example.lovespy.app",
+      "label": "LoveSpy"
+    },
+    {
+      "package": "com.example.openanotherapp",
+      "label": "Spy24"
+    },
+    {
+      "package": "com.example.reverseshell2",
+      "label": "AndroRat"
+    },
+    {
+      "package": "com.example.wosc.androidclient",
+      "label": "CatWatchful"
+    },
+    {
+      "package": "com.eyezy.android",
+      "label": "mSpy"
+    },
+    {
+      "package": "com.eytewqrm.wvdkgmrl",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.fbhpdsej.gnuebduy",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.femimesusu.libapasopi",
+      "label": "SpyApp"
+    },
+    {
+      "package": "com.fenced.ai",
+      "label": "Fenced"
+    },
+    {
+      "package": "com.fhekpqbq.otlzonjx",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.fone",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.fp.backup",
+      "label": "FlexiSpy"
+    },
+    {
+      "package": "com.fzvsdrtb.qamlhxri",
+      "label": "BrunoEspiao"
+    },
+    {
+      "package": "com.gcm_call_sms_tracker",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.gcm_call_sms_tracker.updated",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.gcm_call_tracker",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.gcm_celltracker",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.get.mtf",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.gh.ob",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.github.muneebwanee.dash",
+      "label": "Dash"
+    },
+    {
+      "package": "com.gizmoquip.smstracker",
+      "label": "CallSMSTracker"
+    },
+    {
+      "package": "com.google.android.bacfup",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.google.android.network",
+      "label": "Buhsam"
+    },
+    {
+      "package": "com.google.android.safe",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.googleplay.settings",
+      "label": "NetSpy"
+    },
+    {
+      "package": "com.googlesettings.setting",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.greatdata",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.gss.whereismyphone",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.guest",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.gzomoyig.qwgawtaz",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.hellospy",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.hellospy.system",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.hp.vc",
+      "label": "FreeAndroidSpy"
+    },
+    {
+      "package": "com.hp.vd",
+      "label": "FreeAndroidSpy"
+    },
+    {
+      "package": "com.hyadesinc.curiosus",
+      "label": "Curiosus"
+    },
+    {
+      "package": "com.ibm.fb",
+      "label": "AndroidMonitor"
+    },
+    {
+      "package": "com.igyluazm.iytdhsky",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.imonitor.ainfo",
+      "label": "iMonitorSpy"
+    },
+    {
+      "package": "com.ispyoo",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.ispyoo.traceyou",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.itqredn8dzrl",
+      "label": "SpyLive360"
+    },
+    {
+      "package": "com.jgeuhcex.ejcxndak",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.juzyuwqt.thxxnjvf",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.jyotin.ct",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.kfhdha.fkjfgjdi",
+      "label": "EspiaoAndroid"
+    },
+    {
+      "package": "com.kids.pro",
+      "label": "ClevGuard"
+    },
+    {
+      "package": "com.kids.whatsapp",
+      "label": "ClevGuard"
+    },
+    {
+      "package": "com.kidsmobmon",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.laucass.androsmscontrol",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.laucass.phonecontrolenabler",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.laucass.phonecontroltarget",
+      "label": "Spyone"
+    },
+    {
+      "package": "com.local_cell_tracker",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.local_cell_tracker_updated",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.lrvciyti.unrxnfig",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.lsdroid.cerberus",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.lsdroid.cerberus.client",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.lsdroid.cerberus.enterprise",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.lsdroid.cerberus.kids",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.lsdroid.cerberus.persona",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.lsdroid.cerberus.persona2",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.lsdroid.cerberuss",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.lsdroid.lsp",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.m.service.control",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mango.findmyphone",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.mango.findmyphone2",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.mango.findmyphone3",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.map.system",
+      "label": "XNSpy"
+    },
+    {
+      "package": "com.maxxspy",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.maxxspy.system",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.metasploit.stage",
+      "label": "Metasploit"
+    },
+    {
+      "package": "com.meuspy",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "com.minspy.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.minspy.v3",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.mit.networkadapter",
+      "label": "VIPTrack"
+    },
+    {
+      "package": "com.mit.viptrackpro",
+      "label": "VIPTrack"
+    },
+    {
+      "package": "com.mnwkvijy.wzyxgrft",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.mob.service.control",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mobiispy",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.mobiispy.system",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.mobile.asgard",
+      "label": "GPSTrackerLoki"
+    },
+    {
+      "package": "com.mobile.gps",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mobile.loc",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mobile.loki",
+      "label": "GPSTrackerLoki"
+    },
+    {
+      "package": "com.mobilefindfree",
+      "label": "AppSpy"
+    },
+    {
+      "package": "com.mobileservice.sync",
+      "label": "Mrecorder"
+    },
+    {
+      "package": "com.mobileservices2.synchronization",
+      "label": "Mrecorder"
+    },
+    {
+      "package": "com.mobilespy.io",
+      "label": "Fenced"
+    },
+    {
+      "package": "com.mobiletracker",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mobiletrackerfree.secondapp",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mobiletrackerfree.www",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mobitra.todv",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.mobphn.monit",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.mobtr.danbel",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.monitor.phone.s0ft.phonemonitor",
+      "label": "PhoneMonitor"
+    },
+    {
+      "package": "com.monitorchecker",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.monspap.alarm",
+      "label": "EasyPhoneTrack"
+    },
+    {
+      "package": "com.mophtr.td",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.moxlndmp.uhzhgzjh",
+      "label": "BrunoEspiao"
+    },
+    {
+      "package": "com.mrblue.setting",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.mrbluetooth.setting",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.mrecorder.callrecorder",
+      "label": "Mrecorder"
+    },
+    {
+      "package": "com.mrtred.setred",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.mspy.lite",
+      "label": "mSpy"
+    },
+    {
+      "package": "com.mtf.d",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mtf.download",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.mxspy",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.my.spy.app",
+      "label": "MySpyApps"
+    },
+    {
+      "package": "com.myappspqwddeexo",
+      "label": "SpyHuman"
+    },
+    {
+      "package": "com.netowrk.service",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.nhevvtmt.thinkquo",
+      "label": "BrunoEspiao"
+    },
+    {
+      "package": "com.nsmon.guard",
+      "label": "NeoSpy"
+    },
+    {
+      "package": "com.ntckdlhc.oifhnjwp",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.ots.antitheft",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.ots.ladieschildprotection",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.ots.remotesecurity",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.ots.womenchildsafety",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.ownspy.android",
+      "label": "OwnSpy"
+    },
+    {
+      "package": "com.panspy.android",
+      "label": "PanSpy"
+    },
+    {
+      "package": "com.phone.tracker.smsb",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.phonespector.app",
+      "label": "HighsterMobile"
+    },
+    {
+      "package": "com.phonetrackerofficial",
+      "label": "SpyphoneMobileTracker"
+    },
+    {
+      "package": "com.phonetrackerofficial1",
+      "label": "SpyphoneMobileTracker"
+    },
+    {
+      "package": "com.phtranlo.tifach",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.play.services",
+      "label": "uMobix"
+    },
+    {
+      "package": "com.popo.analyse",
+      "label": "PhoneSpy"
+    },
+    {
+      "package": "com.prophoto.editor",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.protect",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.protect.download",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.psac.a.processservice",
+      "label": "MobiSpy"
+    },
+    {
+      "package": "com.pser.sysutils",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.pt.bark",
+      "label": "bark"
+    },
+    {
+      "package": "com.pvojpamt.tzzyqjyb",
+      "label": "PhoneMonitor"
+    },
+    {
+      "package": "com.qwertyuiop.asdfghjkl",
+      "label": "OneSpy"
+    },
+    {
+      "package": "com.qzogle.android.jacfut",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.qzogle.xndroid.jacfup",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.qzogle.xndroid.jacfut",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.rana_aditya.child",
+      "label": "Spyzier"
+    },
+    {
+      "package": "com.realtime.spyapp",
+      "label": "RealtimeSpy"
+    },
+    {
+      "package": "com.remote.app",
+      "label": "XploitSPY"
+    },
+    {
+      "package": "com.rephko.stha",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.retina.phonesheriff",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.retina21.ms41",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.retina22.ms6",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.retinasoft.ephonetracker",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl15.nanny.android",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl16.nanny.android",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl17.nanny.android",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl18.nanny.android",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl19.nanny.android",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl20.nanny.android",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl21.nanny.android",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.rspl22.retinaspy",
+      "label": "PhoneSheriff"
+    },
+    {
+      "package": "com.runaki.synclogs",
+      "label": "ShadowSpy"
+    },
+    {
+      "package": "com.s2m",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.s2m.seas",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.sa.app",
+      "label": "SpyAdvice"
+    },
+    {
+      "package": "com.safesecureservice",
+      "label": "SpyHuman"
+    },
+    {
+      "package": "com.saloomughal.spyapp",
+      "label": "BlurSpy"
+    },
+    {
+      "package": "com.sap4mobile",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.saxfamqvxj",
+      "label": "SpyHuman"
+    },
+    {
+      "package": "com.sc.cocospy.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.fonemonitor",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.fonemonitor.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.minspy.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.neatspy.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.safespy.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.safespy.v3",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.spyic.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.spyic.v3",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.spyier.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.spyine.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.spyzie.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.sc.teensafe.v2",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.screentime",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.sec.android.internet.im.service.im20190118",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.sec.android.internet.im.service.im20190419",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.sec.android.internet.im.service.im20210815",
+      "label": "iKeyMonitor"
+    },
+    {
+      "package": "com.sec.provider.mobile.android",
+      "label": "MonitorUltra"
+    },
+    {
+      "package": "com.selgdg.febgdsra",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.selgdg.mardsdaf",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.semantic.childcontrol",
+      "label": "SpyMasterPro"
+    },
+    {
+      "package": "com.sepfsp.jasend",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.service.mug",
+      "label": "SpyMug"
+    },
+    {
+      "package": "com.services.phone",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "com.sev.android.systemdev",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.shadow.client.android",
+      "label": "ShadowSpy"
+    },
+    {
+      "package": "com.shadyspy.monitor",
+      "label": "ShadySpy"
+    },
+    {
+      "package": "com.simundkarten.g4.cc.starter",
+      "label": "Stalkerware"
+    },
+    {
+      "package": "com.sl360",
+      "label": "SpyLive360"
+    },
+    {
+      "package": "com.smart",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.smart.guardoffline",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.smartback",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.smstra.xanris",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.snapch.monabcab",
+      "label": "EasyPhoneTrack"
+    },
+    {
+      "package": "com.snapchat.trmonap",
+      "label": "EasyPhoneTrack"
+    },
+    {
+      "package": "com.softalogy.thiefguard",
+      "label": "AbsoluTrack"
+    },
+    {
+      "package": "com.soh",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.spappm_mondow.alarm",
+      "label": "EasyPhoneTrack"
+    },
+    {
+      "package": "com.spapptrakapp.alarm",
+      "label": "SpyPhoneApp"
+    },
+    {
+      "package": "com.spatrakappp.alarm",
+      "label": "SpyPhoneApp"
+    },
+    {
+      "package": "com.spy2mobile",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.spy2mobile.light",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.spyapp247.system",
+      "label": "SpyApp247"
+    },
+    {
+      "package": "com.spyhumanrev",
+      "label": "SpyHuman"
+    },
+    {
+      "package": "com.spyic",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.spynote.software.stubspynote",
+      "label": "SpyNote"
+    },
+    {
+      "package": "com.spytoapp.system",
+      "label": "SpyToApp"
+    },
+    {
+      "package": "com.spyzee",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.ssurebrec",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.stmrsa.htxt",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.surebrec",
+      "label": "Cerberus"
+    },
+    {
+      "package": "com.system.settings",
+      "label": "Observer"
+    },
+    {
+      "package": "com.system.task",
+      "label": "XNSpy"
+    },
+    {
+      "package": "com.system.user",
+      "label": "uMobix"
+    },
+    {
+      "package": "com.systemservice",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.tag.viptrack",
+      "label": "VIPTrack"
+    },
+    {
+      "package": "com.tbntxear.vfmkjxme",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.tccplos.spth",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.telephony.android",
+      "label": "FlexiSpy"
+    },
+    {
+      "package": "com.tevi.walpi",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.thaxygpc.xjsjobpn",
+      "label": "BrunoEspiao"
+    },
+    {
+      "package": "com.thecybernanny.andapp",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "com.thetruth",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.thewispy",
+      "label": "TheWiSpy"
+    },
+    {
+      "package": "com.tools.secretcamcorder",
+      "label": "SecretCamRecorder"
+    },
+    {
+      "package": "com.topspy",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.topspy.system",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.tracker.sms.mobile",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.trackerapps.whatsaptracker",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.tracking_smartphone",
+      "label": "TrackingSmartphone"
+    },
+    {
+      "package": "com.trackmyphone_pro",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.trackmyphones.livefamilytracker",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.trackmyphones.recoverphoneusingchatmessages",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.trackmyphones.tmpusingchatmessages",
+      "label": "TrackMyPhones"
+    },
+    {
+      "package": "com.trackview",
+      "label": "TrackView"
+    },
+    {
+      "package": "com.trackzone.kids",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.trandmon.tool",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.trphwhat.prob",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.ts_settings",
+      "label": "TrackingSmartphone"
+    },
+    {
+      "package": "com.ttsapp.catchcheating",
+      "label": "TheTruthSpy"
+    },
+    {
+      "package": "com.tuner.funnelwebview",
+      "label": "uMobix"
+    },
+    {
+      "package": "com.tutorial.instalao",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "com.udxlbuno.plwnnhop",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.uxgbipup.pdtvcgzc",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.uzoifhzk.qmqnpwaf",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.viewcalls.rem",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.viewsms.remb",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.virsys.tracker",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.vvt.android.syncmanager",
+      "label": "FlexiSpy"
+    },
+    {
+      "package": "com.w0f0",
+      "label": "SpyLive360"
+    },
+    {
+      "package": "com.w1f1",
+      "label": "SpyLive360"
+    },
+    {
+      "package": "com.wb.production",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.whtrack.monit",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.wifi0",
+      "label": "SpyLive360"
+    },
+    {
+      "package": "com.wifiset.service",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.wifisettings.service",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "com.wisemo.host.v10",
+      "label": "WiseMo"
+    },
+    {
+      "package": "com.wisemo.wsmguest.v18",
+      "label": "WiseMo"
+    },
+    {
+      "package": "com.wlset.info",
+      "label": "PhoneSpy"
+    },
+    {
+      "package": "com.ws.sc",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.ws.scli",
+      "label": "Cocospy"
+    },
+    {
+      "package": "com.wSpyEra",
+      "label": "SpyEra"
+    },
+    {
+      "package": "com.wtspy.apps",
+      "label": "WtSpy"
+    },
+    {
+      "package": "com.ww.companion",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.wwtspy",
+      "label": "WtSpy"
+    },
+    {
+      "package": "com.wzogle.zndroid.yacfup",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "com.xhunter.client",
+      "label": "xHunter"
+    },
+    {
+      "package": "com.xno.systemservice",
+      "label": "Xnore"
+    },
+    {
+      "package": "com.xnspy.dashboard",
+      "label": "XNSpy"
+    },
+    {
+      "package": "com.yurpdpvxnybmlgh",
+      "label": "SpyHuman"
+    },
+    {
+      "package": "com.zkftwsel.fqnoquuv",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "core.framework",
+      "label": "mSpy"
+    },
+    {
+      "package": "core.update.framework",
+      "label": "mSpy"
+    },
+    {
+      "package": "cybrook.trackview",
+      "label": "TrackView"
+    },
+    {
+      "package": "dell.scream.application",
+      "label": "SpyNote"
+    },
+    {
+      "package": "edu.virginia.cs.cs4720.ispy",
+      "label": "ISpy"
+    },
+    {
+      "package": "efexmsz.mzuooelftl",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "fka.ugsonrqogw",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "fod.loqpf",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "g.google.llc",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "googlesettings.setting",
+      "label": "HelloSpy"
+    },
+    {
+      "package": "ifk.ghumlh",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "iiw.orqjtwbkx",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "in.servidor.service",
+      "label": "MeuSpy"
+    },
+    {
+      "package": "in.spyapp.patanjali.android",
+      "label": "PatanSpyApp"
+    },
+    {
+      "package": "inc.imonitor",
+      "label": "iMonitorSpy"
+    },
+    {
+      "package": "io.github.vvb2060.packageinstaller.test",
+      "label": "Msafely"
+    },
+    {
+      "package": "iqual.calculadora.pro",
+      "label": "SpyMasterPro"
+    },
+    {
+      "package": "ir.spy24.updater",
+      "label": "Spy24"
+    },
+    {
+      "package": "ir.spy24.wifi",
+      "label": "Spy24"
+    },
+    {
+      "package": "kenkbltcf.pwpwkvdwmjk",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "lookOut.Secure",
+      "label": "MobiStealth"
+    },
+    {
+      "package": "m.mob.control",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "m.mob.service2020",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "m.mobile.control",
+      "label": "SpyHuman"
+    },
+    {
+      "package": "m.phone.control2020",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "m.protect.children",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "m.protect.parental",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "m.secu.children",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "m.security.parental",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "me.hawkshaw",
+      "label": "AndroidSpyApp"
+    },
+    {
+      "package": "med.mspy.mspy",
+      "label": "mSpy"
+    },
+    {
+      "package": "mg.locations.track5",
+      "label": "OneLocator"
+    },
+    {
+      "package": "mhu.bylbcwc",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "mob.protect.children",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mob.service.parental2020",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.controlparental2020",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.monitor.child2021",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.monitor.child2022",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.monitor.child2023",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.monitor.child2034",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.parental2021",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.protect.children",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "mobile.protect.children2020",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "net.androidcoreapp.androidbackup",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "net.cybrook.trackvieo",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackviep",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackvieq",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackvier",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackvies",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackviet",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackvieu",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackviev",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackview",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackviex",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackviey",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trackviez",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.cybrook.trustserv",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.delphiboardlayer.androidcoreapp",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "net.droid.talk218",
+      "label": "Ahmyth"
+    },
+    {
+      "package": "net.homesafe",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.kidlogger.kidlogger",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "net.majorkernelpanic.spydroid",
+      "label": "SpyDroid"
+    },
+    {
+      "package": "net.reptilicus.clientapp",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "net.someapp1.somecorp2",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "net.spy24.wifi",
+      "label": "Spy24"
+    },
+    {
+      "package": "net.system_updater_abs341",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "net.teslineservice.kidl5",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "net.trackview",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.trackview.pro",
+      "label": "TrackView"
+    },
+    {
+      "package": "net.vkurhandler",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "ns.antapp.module",
+      "label": "NeoSpy"
+    },
+    {
+      "package": "one.enix.smsforward",
+      "label": "SMSForward"
+    },
+    {
+      "package": "oo.ptkqyawh",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "org.alltracker.security",
+      "label": "AllTracker"
+    },
+    {
+      "package": "org.connecting.updived.hygeist.interplays",
+      "label": "MobileTool"
+    },
+    {
+      "package": "org.findmykids.app",
+      "label": "FindMyKids"
+    },
+    {
+      "package": "org.findmykids.child",
+      "label": "FindMyKids"
+    },
+    {
+      "package": "org.poleward.burghs.hydrotherapy.homonymously",
+      "label": "MobileTool"
+    },
+    {
+      "package": "org.secure.smsgps",
+      "label": "HighsterMobile"
+    },
+    {
+      "package": "org.system.kernel",
+      "label": "OwnSpy"
+    },
+    {
+      "package": "org.traccar.client",
+      "label": "Traccar"
+    },
+    {
+      "package": "org.traccar.client.hidden",
+      "label": "Traccar"
+    },
+    {
+      "package": "org.urates.amirates.suffocate.chiliast",
+      "label": "MobileTool"
+    },
+    {
+      "package": "phone.Secure",
+      "label": "MobiStealth"
+    },
+    {
+      "package": "pl.lidwin.letmespy",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.letmespy2",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.letmespy3",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.letmespy4",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.letmespy5",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.lms",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.remote",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.remote1",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.lidwin.remote2",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.radeal.lms4",
+      "label": "LetMeSpy"
+    },
+    {
+      "package": "pl.spyone.agent2",
+      "label": "Spyone"
+    },
+    {
+      "package": "ru.usafe.kid.unisafekids",
+      "label": "Unisafe"
+    },
+    {
+      "package": "ru.usafe.u_safe",
+      "label": "Unisafe"
+    },
+    {
+      "package": "ru.usafe.usafe",
+      "label": "Unisafe"
+    },
+    {
+      "package": "se.vkur.clientapp",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "seC.fqjx.sqBB",
+      "label": "OneSpy"
+    },
+    {
+      "package": "security.mobile.parental",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "service.download.app",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "stealthLight.sys",
+      "label": "MobiStealth"
+    },
+    {
+      "package": "su.unisafe.unisafe",
+      "label": "Unisafe"
+    },
+    {
+      "package": "sy.slvzccd",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "system.framework",
+      "label": "mSpy"
+    },
+    {
+      "package": "t.tools.app",
+      "label": "TalkLog"
+    },
+    {
+      "package": "tech.logsettings",
+      "label": "TalkLog"
+    },
+    {
+      "package": "technic.settings",
+      "label": "TalkLog"
+    },
+    {
+      "package": "tej.flashkeylogger",
+      "label": "FlashKeylogger"
+    },
+    {
+      "package": "tej.flashkeyloggerpro",
+      "label": "FlashKeylogger"
+    },
+    {
+      "package": "tej.flashkeylogges",
+      "label": "FlashKeylogger"
+    },
+    {
+      "package": "tracker.mob.gps",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "tv.familynk",
+      "label": "TrackView"
+    },
+    {
+      "package": "tv.familynl",
+      "label": "TrackView"
+    },
+    {
+      "package": "update.service.android",
+      "label": "mSpy"
+    },
+    {
+      "package": "update.service.android.installer",
+      "label": "mSpy"
+    },
+    {
+      "package": "update.service.android.pynger",
+      "label": "Spynger"
+    },
+    {
+      "package": "us.trackview",
+      "label": "TrackView"
+    },
+    {
+      "package": "vmf.uxytqgrl",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "vn.ehkfqgvn",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "wosc.cwf",
+      "label": "CatWatchful"
+    },
+    {
+      "package": "wosc.cwf2",
+      "label": "CatWatchful"
+    },
+    {
+      "package": "xd.spy.app",
+      "label": "XDSpy"
+    },
+    {
+      "package": "yc.sysupd.client",
+      "label": "Reptilicus"
+    },
+    {
+      "package": "yogaworkouts.dailyyoga.yogafitness",
+      "label": "MobileTrackerFree"
+    },
+    {
+      "package": "yr.tubjypbl",
+      "label": "AndroidPolice"
+    },
+    {
+      "package": "YWZiZDFjZTg2NTZlOGI4NDkyYWJjZDJjZDE5ZTM0Mjk.MzkwMmNhZGFiZGZhMjMyZjQzNTJkYmQ1ODg1ZjI1NzA",
+      "label": "Observer"
+    }
   ]
 }

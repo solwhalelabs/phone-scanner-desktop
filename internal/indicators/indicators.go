@@ -34,10 +34,14 @@ type StalkerwareEntry struct {
 }
 
 type StalkerwareMetadata struct {
-	Source    string             `json:"source"`
-	Updated   string             `json:"updated"`
-	ScopeNote string             `json:"scopeNote"`
-	Packages  []StalkerwareEntry `json:"packages"`
+	Source         string             `json:"source"`
+	RepositoryURL  string             `json:"repositoryUrl"`
+	ReferenceURL   string             `json:"referenceUrl"`
+	UpstreamCommit string             `json:"upstreamCommit"`
+	Updated        string             `json:"updated"`
+	Count          int                `json:"count"`
+	ScopeNote      string             `json:"scopeNote"`
+	Packages       []StalkerwareEntry `json:"packages"`
 }
 
 type StalkerwareIndex struct {

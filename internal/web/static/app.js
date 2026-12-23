@@ -138,6 +138,9 @@
         (p.organization ? " · Org: " + esc(p.organization) : "") +
         "</div></div>";
     });
+    if (d.status === "clean") {
+      html += '<div class="alert-meta">No match does not prove a device is uncompromised.</div>';
+    }
     if ((d.notes || []).length > 0) {
       html += '<div class="alert-meta">' + d.notes.map(esc).join("<br>") + "</div>";
     }
@@ -210,6 +213,9 @@
       "<span>Unique domains: <strong>" + d.uniqueDomains + "</strong></span>" +
       "<span>Matches: <strong>" + (d.matches ? d.matches.length : 0) + "</strong></span>" +
       '</div><div class="alert-list">';
+    if (d.status === "clean") {
+      html += '<div class="alert-meta">No match does not prove a device is uncompromised.</div>';
+    }
     (d.matches || []).forEach((m) => {
       html +=
         '<div class="alert-item high">' +
@@ -257,6 +263,9 @@
         "</div>";
     }
     html += '<div class="alert-list">';
+    if (d.status === "clean") {
+      html += '<div class="alert-meta">No match does not prove a device is uncompromised.</div>';
+    }
     (d.alerts || []).forEach((a) => {
       html +=
         '<div class="alert-item ' + esc(a.severity) + '">' +

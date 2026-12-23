@@ -59,6 +59,9 @@ func TestScanADBFlagsSideloadedAndStalkerware(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(idx.Meta.Packages) != 614 {
+		t.Fatalf("expected 614 verbatim AssoEchap stalkerware packages, got %d", len(idx.Meta.Packages))
+	}
 
 	runner := mockRunner{
 		adbFound: true,
@@ -68,7 +71,7 @@ func TestScanADBFlagsSideloadedAndStalkerware(t *testing.T) {
 				"package:/system/priv-app/SystemUI/SystemUI.apk=com.android.systemui  installer=null",
 				"package:/data/app/~~1==/org.signal.app/base.apk=org.signal.app  installer=com.android.vending",
 				"package:/data/app/~~2==/com.sideload.helper/base.apk=com.sideload.helper  installer=null",
-				"package:/data/app/~~3==/com.mspy.mspy/base.apk=com.mspy.mspy  installer=com.google.android.packageinstaller",
+				"package:/data/app/~~3==/com.thetruth/base.apk=com.thetruth  installer=com.google.android.packageinstaller",
 			}, "\n"),
 			"-s PIXEL8001 shell settings get secure enabled_accessibility_services": "com.sideload.helper/.AccService",
 			"-s PIXEL8001 shell dumpsys device_policy":                              "  AdminInfo{ComponentInfo{com.sideload.helper/.AdminReceiver}}",
@@ -78,7 +81,7 @@ func TestScanADBFlagsSideloadedAndStalkerware(t *testing.T) {
 				"      android.permission.SYSTEM_ALERT_WINDOW: granted=true",
 				"      android.permission.RECORD_AUDIO: granted=false",
 			}, "\n"),
-			"-s PIXEL8001 shell dumpsys package com.mspy.mspy": "      android.permission.READ_CALL_LOG: granted=true\n",
+			"-s PIXEL8001 shell dumpsys package com.thetruth": "      android.permission.READ_CALL_LOG: granted=true\n",
 		},
 	}
 
@@ -96,7 +99,7 @@ func TestScanADBFlagsSideloadedAndStalkerware(t *testing.T) {
 	foundStalker := false
 	foundCombo := false
 	for _, a := range rep.Alerts {
-		if a.Package == "com.mspy.mspy" && a.StalkerwareMatch == "mSpy" && a.Severity == "high" {
+		if a.Package == "com.thetruth" && a.StalkerwareMatch == "TheTruthSpy" && a.Severity == "high" {
 			foundStalker = true
 		}
 		if a.Package == "com.sideload.helper" && a.Accessibility && a.DeviceAdmin && a.Severity == "high" {

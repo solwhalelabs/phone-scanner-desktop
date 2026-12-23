@@ -76,6 +76,9 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 				}
 			}
 		}
+		if report.Status == "clean" && !asJSON {
+			fmt.Println("No match does not prove a device is uncompromised.")
+		}
 		if report.Status == "matches" {
 			hasAlerts = true
 		}
@@ -97,6 +100,9 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 				fmt.Printf("  [MATCH] %s (host=%s, bundle=%s)\n", m.Indicator, m.Domain, m.BundleID)
 			}
 		}
+		if report.Status == "clean" && !asJSON {
+			fmt.Println("No match does not prove a device is uncompromised.")
+		}
 		if report.Status == "matches" {
 			hasAlerts = true
 		}
@@ -117,6 +123,9 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 					fmt.Printf("  [ALERT:%s] %s — %v\n", a.Severity, a.Package, a.Reasons)
 				}
 			}
+		}
+		if report.Status == "clean" && !asJSON {
+			fmt.Println("No match does not prove a device is uncompromised.")
 		}
 		if report.Status == "matches" {
 			hasAlerts = true
