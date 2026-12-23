@@ -1,0 +1,59 @@
+# SolWhale Labs Phone Scanner (Desktop)
+
+Local-only desktop utility for checking iPhone backups, iPhone App Privacy Reports (`.ndjson`), and connected Android devices (via ADB) on your own computer.
+
+- **Zero cloud upload:** Everything runs locally on `127.0.0.1`. No telemetry, no accounts, no network calls during scans.
+- **Embedded indicators:** Includes the 1,438 Amnesty Tech NSO Pegasus domain indicators (`2021-07-18`) verbatim, plus a transparent list of known commercial Android stalkerware package identifiers.
+- **Cross-platform:** Single static Go binary (zero CGO) for macOS (Apple Silicon & Intel), Windows (`.exe`), and Linux.
+
+## What It Checks
+
+### 1. iPhone Local Backup
+- Auto-detects default macOS and Windows Finder/iTunes backup folders (or accepts any custom folder path).
+- Detects encrypted backups cleanly and prompts you if an unencrypted local backup is needed.
+- Inspects `Manifest.db`, SMS messages (`Library/SMS/sms.db`), Safari history (`Library/Safari/History.db`), and installed configuration profiles (`.mobileconfig` / `ConfigurationProfiles`) for MDM, managed VPN, custom root certificates, traffic proxies, and Amnesty indicator domains.
+
+### 2. iPhone App Privacy Report (`.ndjson`)
+- Export from your iPhone: `Settings → Privacy & Security → App Privacy Report → Export`.
+- Drop the `.ndjson` file into the local UI (or pass `--ndjson`) to match contacted domains locally against the 1,438 Amnesty indicators.
+
+### 3. Connected Android (ADB)
+- Queries an authorised USB-connected Android phone using local `adb`.
+- Flags sideloaded (non-Play-Store) user apps, active Accessibility Services + Device Administrators, high-risk permission combinations (Accessibility/Overlay with SMS, Call Log, or Audio), and known stalkerware packages.
+
+## Usage
+
+### Local Web UI (default)
+Run the binary to launch the local dark UI on `127.0.0.1` (random local port) and open your browser:
+
+```bash
+./solwhale-phone-scanner
+```
+
+### CLI Mode
+```bash
+# Scan an iPhone App Privacy Report
+./solwhale-phone-scanner --ndjson ~/Downloads/App_Privacy_Report.ndjson
+
+# Scan an unencrypted local iPhone backup folder
+./solwhale-phone-scanner --iphone-backup "/path/to/MobileSync/Backup/<device-id>"
+
+# Scan a USB-connected Android device via adb
+./solwhale-phone-scanner --adb
+
+# Add --json for machine-readable output
+./solwhale-phone-scanner --ndjson report.ndjson --json
+```
+
+## Building from Source
+
+```bash
+go test -v ./...
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o solwhale-phone-scanner .
+```
+
+## Indicator Source
+- Amnesty International Security Lab — NSO Group Pegasus investigation (18 July 2021): `https://raw.githubusercontent.com/AmnestyTech/investigations/master/2021-07-18_nso/domains.txt`
+
+## Licence
+MIT — SolWhale Labs

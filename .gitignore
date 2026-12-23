@@ -1,0 +1,5 @@
+dist/
+solwhale-phone-scanner
+solwhale-phone-scanner-*
+*.exe
+.DS_Store

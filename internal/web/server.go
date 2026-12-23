@@ -1,0 +1,219 @@
+package web
+
+import (
+	"context"
+	"embed"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"net"
+	"net/http"
+	"os/exec"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/solwhalelabs/phone-scanner-desktop/internal/android"
+	"github.com/solwhalelabs/phone-scanner-desktop/internal/indicators"
+	"github.com/solwhalelabs/phone-scanner-desktop/internal/iphone"
+)
+
+//go:embed static/*
+var staticFS embed.FS
+
+type Server struct {
+	DomainIdx  *indicators.DomainIndex
+	StalkerIdx *indicators.StalkerwareIndex
+	ADBRunner  android.Runner
+}
+
+func NewServer(domIdx *indicators.DomainIndex, stalkerIdx *indicators.StalkerwareIndex, runner android.Runner) *Server {
+	if runner == nil {
+		runner = android.ExecRunner{}
+	}
+	return &Server{
+		DomainIdx:  domIdx,
+		StalkerIdx: stalkerIdx,
+		ADBRunner:  runner,
+	}
+}
+
+func (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+
+	sub, err := fs.Sub(staticFS, "static")
+	if err != nil {
+		panic(err)
+	}
+	fileServer := http.FileServer(http.FS(sub))
+
+	mux.HandleFunc("/api/meta", s.handleMeta)
+	mux.HandleFunc("/api/scan/ndjson", s.handleScanNDJSON)
+	mux.HandleFunc("/api/scan/iphone-backup", s.handleScanBackup)
+	mux.HandleFunc("/api/scan/adb", s.handleScanADB)
+	mux.Handle("/", fileServer)
+
+	return withSecurityHeaders(mux)
+}
+
+func withSecurityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+
+		host := r.Host
+		if host != "" && !strings.HasPrefix(host, "127.0.0.1:") && host != "127.0.0.1" && !strings.HasPrefix(host, "localhost:") && host != "localhost" {
+			http.Error(w, "Invalid Host header", http.StatusForbidden)
+			return
+		}
+		if r.Method == http.MethodPost {
+			origin := r.Header.Get("Origin")
+			if origin != "" && !strings.HasPrefix(origin, "http://127.0.0.1:") && !strings.HasPrefix(origin, "http://localhost:") {
+				http.Error(w, "Cross-origin requests blocked", http.StatusForbidden)
+				return
+			}
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"indicatorsCount":  s.DomainIdx.Count(),
+		"indicatorsSource": s.DomainIdx.Meta.Source,
+		"indicatorsDate":   s.DomainIdx.Meta.Updated,
+		"referenceUrl":     s.DomainIdx.Meta.ReferenceURL,
+		"stalkerwareCount": len(s.StalkerIdx.Meta.Packages),
+		"detectedBackups":  iphone.DetectBackups(),
+		"os":               runtime.GOOS,
+	})
+}
+
+func (s *Server) handleScanNDJSON(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
+
+	var reader io.Reader
+	ct := r.Header.Get("Content-Type")
+	if strings.HasPrefix(ct, "multipart/form-data") {
+		if err := r.ParseMultipartForm(64 << 20); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Could not parse uploaded file."})
+			return
+		}
+		file, _, err := r.FormFile("file")
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing file field."})
+			return
+		}
+		defer file.Close()
+		reader = file
+	} else {
+		reader = r.Body
+	}
+
+	report, err := iphone.ScanNDJSON(reader, s.DomainIdx)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, report)
+}
+
+func (s *Server) handleScanBackup(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		Path string `json:"path"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON request."})
+		return
+	}
+	if strings.TrimSpace(req.Path) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Backup folder path is required."})
+		return
+	}
+	report, err := iphone.ScanBackup(req.Path, s.DomainIdx)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, report)
+}
+
+func (s *Server) handleScanADB(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	report := android.ScanADB(r.Context(), s.ADBRunner, s.StalkerIdx)
+	writeJSON(w, http.StatusOK, report)
+}
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func ListenAndServe(ctx context.Context, addr string, openBrowser bool, srv *Server) error {
+	if addr == "" {
+		addr = "127.0.0.1:0"
+	}
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+	url := fmt.Sprintf("http://%s/", ln.Addr().String())
+	fmt.Printf("SolWhale Labs Phone Scanner running locally at %s\n", url)
+	fmt.Println("Nothing leaves your computer. Press Ctrl+C to stop.")
+
+	httpServer := &http.Server{
+		Handler:           srv.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	if openBrowser {
+		go func() {
+			time.Sleep(200 * time.Millisecond)
+			_ = launchBrowser(url)
+		}()
+	}
+
+	go func() {
+		<-ctx.Done()
+		shutCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_ = httpServer.Shutdown(shutCtx)
+	}()
+
+	err = httpServer.Serve(ln)
+	if err == http.ErrServerClosed {
+		return nil
+	}
+	return err
+}
+
+func launchBrowser(url string) error {
+	switch runtime.GOOS {
+	case "darwin":
+		return exec.Command("open", url).Start()
+	case "windows":
+		return exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+	default:
+		return exec.Command("xdg-open", url).Start()
+	}
+}

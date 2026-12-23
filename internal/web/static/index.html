@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone Scanner — SolWhale Labs</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-mode="iphone">
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <span>SolWhale Labs</span>
+    </div>
+    <div class="badge-local">Local Only · 127.0.0.1</div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Phone Scanner</h1>
+      <p class="subhead">Local iPhone &amp; Android checks. Zero cloud upload.</p>
+
+      <div class="segmented" role="tablist" aria-label="Scanner mode">
+        <button class="seg-btn active" role="tab" aria-selected="true" data-tab="backup">iPhone Backup</button>
+        <button class="seg-btn" role="tab" aria-selected="false" data-tab="ndjson">App Privacy</button>
+        <button class="seg-btn" role="tab" aria-selected="false" data-tab="adb">Android ADB</button>
+      </div>
+    </section>
+
+    <section class="panel active" id="panel-backup">
+      <div class="card">
+        <h2>iPhone Backup Check</h2>
+        <p class="hint">Scans unencrypted local Finder or iTunes backups for SMS links, Safari history, and configuration profiles.</p>
+
+        <div id="detected-backups" class="detected-list"></div>
+
+        <label class="field-label" for="backup-path">Backup folder path</label>
+        <div class="input-row">
+          <input id="backup-path" type="text" placeholder="/Users/you/Library/Application Support/MobileSync/Backup/..." autocomplete="off" spellcheck="false">
+          <button id="btn-scan-backup" class="btn-primary">Scan Backup</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-ndjson">
+      <div class="card">
+        <h2>App Privacy Report (.ndjson)</h2>
+        <p class="hint">iPhone: Settings &rarr; Privacy &amp; Security &rarr; App Privacy Report &rarr; Export.</p>
+
+        <label class="dropzone" id="dropzone" for="ndjson-file">
+          <input id="ndjson-file" type="file" accept=".ndjson,.json,.txt">
+          <span class="drop-title">Drop .ndjson file or click to select</span>
+          <span class="drop-sub" id="file-label">Matches locally against 1,438 Amnesty NSO Pegasus indicators</span>
+        </label>
+
+        <label class="field-label" for="ndjson-text">Or paste suspicious links or domains</label>
+        <textarea id="ndjson-text" rows="3" placeholder="https://example.com"></textarea>
+        <div class="actions">
+          <button id="btn-scan-ndjson" class="btn-primary">Run Check</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-adb">
+      <div class="card">
+        <h2>Connected Android (ADB)</h2>
+        <p class="hint">Checks sideloaded apps, Accessibility + Device Admin combinations, and known stalkerware packages over USB.</p>
+        <div class="actions">
+          <button id="btn-scan-adb" class="btn-primary btn-blue">Scan Connected Android</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="results hidden" aria-live="polite"></section>
+
+    <footer class="foot">
+      <span id="meta-line">1,438 Amnesty Tech NSO Pegasus indicators (2021-07-18) · Runs 100% on your computer.</span>
+    </footer>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
