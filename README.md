@@ -6,6 +6,9 @@ Local-only desktop spyware scanner by **SolWhale Labs** for checking iPhone back
 - **Embedded indicators:** Includes the 1,438 Amnesty Tech NSO Pegasus domain indicators (`2021-07-18`) verbatim, plus 614 verbatim Android stalkerware package identifiers from AssoEchap / Coalition Against Stalkerware.
 - **Cross-platform:** Single static Go binary (zero CGO) for macOS (Apple Silicon & Intel), Windows (`.exe`), and Linux.
 
+
+App page & downloads: https://solwhalelabs.com/nullspy/
+
 ## What It Checks
 
 ### 1. iPhone Local Backup
