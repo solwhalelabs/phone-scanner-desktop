@@ -20,7 +20,7 @@ import (
 	"github.com/solwhalelabs/phone-scanner-desktop/internal/tools"
 )
 
-const AppVersion = "2.0.0"
+const AppVersion = "2.1.0"
 
 //go:embed static/*
 var staticFS embed.FS
@@ -59,6 +59,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/tools/passgen", s.handlePassGen)
 	mux.HandleFunc("/api/tools/scam-shield", s.handleScamShield)
 	mux.HandleFunc("/api/tools/photo-clean", s.handlePhotoClean)
+	mux.HandleFunc("/api/tools/hardening", s.handleHardening)
+	mux.HandleFunc("/api/tools/persistence", s.handlePersistence)
+	mux.HandleFunc("/api/tools/lockdown-guide", s.handleLockdownGuide)
 	mux.Handle("/", fileServer)
 
 	return withSecurityHeaders(mux)
@@ -255,6 +258,79 @@ func (s *Server) handlePhotoClean(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+type sourceRequest struct {
+	Source string `json:"source"`
+	Path   string `json:"path"`
+}
+
+func decodeSource(w http.ResponseWriter, r *http.Request) (sourceRequest, bool) {
+	var req sourceRequest
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON request."})
+		return req, false
+	}
+	req.Source = strings.ToLower(strings.TrimSpace(req.Source))
+	if req.Source != "iphone" && req.Source != "android" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Choose iPhone or Android."})
+		return req, false
+	}
+	if req.Source == "iphone" && strings.TrimSpace(req.Path) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Backup folder path is required."})
+		return req, false
+	}
+	return req, true
+}
+
+func (s *Server) handleHardening(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	req, ok := decodeSource(w, r)
+	if !ok {
+		return
+	}
+	if req.Source == "android" {
+		writeJSON(w, http.StatusOK, tools.CheckAndroidPosture(r.Context(), s.ADBRunner))
+		return
+	}
+	rep, err := tools.CheckIPhoneBackup(req.Path)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, rep)
+}
+
+func (s *Server) handlePersistence(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	req, ok := decodeSource(w, r)
+	if !ok {
+		return
+	}
+	if req.Source == "android" {
+		writeJSON(w, http.StatusOK, tools.InspectAndroidPersistence(r.Context(), s.ADBRunner))
+		return
+	}
+	rep, err := tools.InspectIPhonePersistence(req.Path)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, rep)
+}
+
+func (s *Server) handleLockdownGuide(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	writeJSON(w, http.StatusOK, tools.GetLockdownGuide())
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {

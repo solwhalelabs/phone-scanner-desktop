@@ -11,6 +11,11 @@ App page & downloads: https://solwhalelabs.com/nullspy/
 - **App Privacy Report (`.ndjson`):** Local domain check for iPhone App Privacy Report exports.
 - **Android USB (ADB):** Flags sideloaded user apps, active Accessibility Services + Device Administrators, high-risk permission combinations, and 614 known stalkerware packages.
 
+### Phone Hardening
+- **Hardening Check:** Reads a local iPhone backup folder (`Manifest.plist`, `Info.plist`, `Status.plist`) to show whether backup encryption is on, the iOS version, and any configuration profiles or custom certificates. For an authorised Android phone over USB it reads USB and wireless debugging, Developer options, bootloader lock, OEM unlocking, storage encryption, screen lock, and user-added certificates.
+- **Persistence Inspector:** Lists Android device admins, enabled Accessibility services, sideloaded apps, and VPN or proxy settings over USB, and lists configuration profiles plus enterprise or unknown app identifiers from an iPhone backup.
+- **Lockdown Guide:** iPhone and Android checklist covering Lockdown Mode, blocking USB accessories while locked, resetting trusted computers, turning off USB debugging, and encrypting local backups. Progress is saved locally in your browser.
+
 ### Local Toolkit
 - **Room Sweep (LAN Scanner):** Scans your local Wi-Fi/LAN subnet via ARP and TCP port probes, highlighting live devices, open ports, and router hardening checks.
 - **PassGen:** Cryptographic (`crypto/rand`) password and passphrase generator with bit-entropy readout and one-click copy.
@@ -23,7 +28,7 @@ App page & downloads: https://solwhalelabs.com/nullspy/
 Run the binary to launch the local dark UI on `127.0.0.1` and open your browser:
 
 ```bash
-./solwhale-desktop-v2.0.0-linux-amd64
+./solwhale-desktop-v2.1.0-linux-amd64
 ```
 
 ### CLI Mode

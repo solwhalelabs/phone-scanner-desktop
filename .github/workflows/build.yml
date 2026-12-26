@@ -63,7 +63,7 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
-          VER="${GITHUB_REF_NAME:-v2.0.0}"
+          VER="${GITHUB_REF_NAME:-v2.1.0}"
           OUT="dist/solwhale-desktop-${VER}-${{ matrix.name }}${{ matrix.ext }}"
           go build -trimpath -ldflags="-s -w" -o "$OUT" .
           ls -lh "$OUT"

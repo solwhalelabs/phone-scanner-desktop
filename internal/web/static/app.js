@@ -8,6 +8,9 @@
     passgen: document.getElementById("panel-passgen"),
     scamshield: document.getElementById("panel-scamshield"),
     photoclean: document.getElementById("panel-photoclean"),
+    hardening: document.getElementById("panel-hardening"),
+    persistence: document.getElementById("panel-persistence"),
+    lockdown: document.getElementById("panel-lockdown"),
   };
   const resultsEl = document.getElementById("results");
 
@@ -61,6 +64,8 @@
       if (target === "passgen" && document.getElementById("pass-output").textContent === "Click Generate") {
         runPassGen();
       }
+      if (target === "lockdown") renderLockdown();
+      if (location.hash !== "#" + target) history.replaceState(null, "", "#" + target);
     });
   });
 
@@ -83,6 +88,8 @@
       }
       const detectedEl = document.getElementById("detected-backups");
       const backupPathEl = document.getElementById("backup-path");
+      detectedList = Array.isArray(meta.detectedBackups) ? meta.detectedBackups : [];
+      renderDetectedChips();
       if (detectedEl && Array.isArray(meta.detectedBackups) && meta.detectedBackups.length > 0) {
         detectedEl.innerHTML = "";
         meta.detectedBackups.forEach((b) => {
@@ -485,6 +492,204 @@
       processPhoto(e.dataTransfer.files[0]);
     }
   });
+
+
+  // --- Detected backup chips for hardening tools ---
+  let detectedList = [];
+  function renderDetectedChips() {
+    [["hard-detected", "hard-path"], ["pers-detected", "pers-path"]].forEach(([chipId, inputId]) => {
+      const box = document.getElementById(chipId);
+      const input = document.getElementById(inputId);
+      if (!box || !input) return;
+      box.innerHTML = "";
+      detectedList.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = (b.encrypted ? "[Encrypted] " : "[Unencrypted] ") + b.name;
+        btn.addEventListener("click", () => { input.value = b.path; });
+        box.appendChild(btn);
+      });
+      if (!input.value && detectedList.length === 1) input.value = detectedList[0].path;
+    });
+  }
+
+  function bindSourceToggle(attr, onChange) {
+    const btns = document.querySelectorAll("[" + attr + "]");
+    btns.forEach((b) => {
+      b.addEventListener("click", () => {
+        btns.forEach((x) => x.classList.toggle("active", x === b));
+        onChange(b.getAttribute(attr));
+        clearResults();
+      });
+    });
+  }
+
+  function levelPill(level) {
+    const map = { ok: ["pill-clean", "OK"], warn: ["pill-warn", "Review"], risk: ["pill-danger", "Risk"], info: ["pill-info", "Info"] };
+    const m = map[level] || map.info;
+    return '<span class="pill ' + m[0] + '">' + m[1] + "</span>";
+  }
+
+  function statusPill(d) {
+    if (d.status === "ok") return '<span class="pill pill-clean">No Issues</span>';
+    if (d.status === "review") return '<span class="pill pill-warn">' + (d.reviewCount || 1) + " to Review</span>";
+    if (d.status === "risk") return '<span class="pill pill-danger">' + (d.reviewCount || 1) + " to Review</span>";
+    return '<span class="pill pill-warn">Action Needed</span>';
+  }
+
+  function checkRows(checks) {
+    if (!checks || !checks.length) return "";
+    return '<div class="list-group">' + checks.map((c) =>
+      '<div class="list-item"><div class="list-item-top"><span class="item-title">' + esc(c.label) +
+      '</span><span class="check-val"><span class="val-text">' + esc(c.value) + "</span>" + levelPill(c.level) + "</span></div>" +
+      (c.detail ? '<div class="item-meta">' + esc(c.detail) + "</div>" : "") + "</div>"
+    ).join("") + "</div>";
+  }
+
+  function namedGroup(title, items) {
+    if (!items || !items.length) return "";
+    return '<div class="group-label">' + esc(title) + '</div><div class="list-group">' + items.map((it) =>
+      '<div class="list-item"><div class="list-item-top"><span class="item-title mono">' + esc(it.name) + "</span>" + levelPill(it.level) + "</div>" +
+      (it.detail ? '<div class="item-meta">' + esc(it.detail) + "</div>" : "") + "</div>"
+    ).join("") + "</div>";
+  }
+
+  function deviceStats(d) {
+    const bits = [];
+    if (d.device) bits.push("<span>Device: <strong>" + esc(d.device) + "</strong></span>");
+    if (d.model && d.source === "iphone") bits.push("<span>Model: <strong>" + esc(d.model) + "</strong></span>");
+    if (d.osVersion) bits.push("<span>System: <strong>" + esc(d.osVersion) + "</strong></span>");
+    if (d.backupDate) bits.push("<span>Backup: <strong>" + esc(d.backupDate) + "</strong></span>");
+    return bits.length ? '<div class="stats">' + bits.join("") + "</div>" : "";
+  }
+
+  async function postSource(url, source, path) {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source, path: path || "" }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Check failed.");
+    return d;
+  }
+
+  // --- 8. Hardening Check ---
+  bindSourceToggle("data-hsrc", (v) => {
+    document.getElementById("hard-iphone").classList.toggle("hidden", v !== "iphone");
+    document.getElementById("hard-android").classList.toggle("hidden", v !== "android");
+  });
+
+  async function runHardening(source) {
+    const path = document.getElementById("hard-path").value.trim();
+    if (source === "iphone" && !path) return showError("Enter a local iPhone backup folder path.");
+    showLoading("Checking posture...");
+    try {
+      const d = await postSource("/api/tools/hardening", source, path);
+      let html = '<div class="res-head"><strong>Hardening Check · ' + (source === "iphone" ? "iPhone" : "Android") + "</strong>" + statusPill(d) + "</div>";
+      if (d.message) html += '<div class="item-meta">' + esc(d.message) + "</div>";
+      html += deviceStats(d);
+      html += checkRows(d.checks);
+      html += namedGroup("Profiles & certificates", d.profiles);
+      resultsEl.classList.remove("hidden");
+      resultsEl.innerHTML = html;
+    } catch (e) {
+      showError(e.message || "Request failed.");
+    }
+  }
+  document.getElementById("btn-hard-iphone").addEventListener("click", () => runHardening("iphone"));
+  document.getElementById("btn-hard-android").addEventListener("click", () => runHardening("android"));
+
+  // --- 9. Persistence Inspector ---
+  bindSourceToggle("data-psrc", (v) => {
+    document.getElementById("pers-iphone").classList.toggle("hidden", v !== "iphone");
+    document.getElementById("pers-android").classList.toggle("hidden", v !== "android");
+  });
+
+  async function runPersistence(source) {
+    const path = document.getElementById("pers-path").value.trim();
+    if (source === "iphone" && !path) return showError("Enter a local iPhone backup folder path.");
+    showLoading("Inspecting persistence...");
+    try {
+      const d = await postSource("/api/tools/persistence", source, path);
+      let html = '<div class="res-head"><strong>Persistence Inspector · ' + (source === "iphone" ? "iPhone" : "Android") + "</strong>" + statusPill(d) + "</div>";
+      if (d.message) html += '<div class="item-meta">' + esc(d.message) + "</div>";
+      html += deviceStats(d);
+      html += checkRows(d.checks);
+      if (source === "android") {
+        html += namedGroup("Device admins", d.deviceAdmins);
+        html += namedGroup("Accessibility services", d.accessibility);
+        html += namedGroup("Sideloaded apps", d.sideloaded);
+        html += namedGroup("VPN & proxy", d.network);
+      } else {
+        html += namedGroup("Configuration profiles", d.profiles);
+        html += namedGroup("App identifiers", d.apps);
+      }
+      resultsEl.classList.remove("hidden");
+      resultsEl.innerHTML = html;
+    } catch (e) {
+      showError(e.message || "Request failed.");
+    }
+  }
+  document.getElementById("btn-pers-iphone").addEventListener("click", () => runPersistence("iphone"));
+  document.getElementById("btn-pers-android").addEventListener("click", () => runPersistence("android"));
+
+  // --- 10. Lockdown Guide (progress stored locally only) ---
+  let lockSrc = "ios";
+  let lockGuide = null;
+  const LOCK_KEY = "solwhale.lockdown.v1";
+
+  function readLockState() {
+    try { return JSON.parse(localStorage.getItem(LOCK_KEY) || "{}") || {}; } catch (_) { return {}; }
+  }
+  function writeLockState(st) {
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+
+  bindSourceToggle("data-lsrc", (v) => {
+    lockSrc = v;
+    renderLockdown();
+  });
+
+  async function renderLockdown() {
+    if (!lockGuide) {
+      try {
+        const r = await fetch("/api/tools/lockdown-guide");
+        lockGuide = await r.json();
+      } catch (_) {
+        return;
+      }
+    }
+    const steps = (lockSrc === "ios" ? lockGuide.ios : lockGuide.android) || [];
+    const st = readLockState();
+    const done = steps.filter((s) => st[s.id]).length;
+    document.getElementById("lock-progress").textContent = done + " / " + steps.length;
+    document.getElementById("lock-bar-fill").style.width = (steps.length ? Math.round((done / steps.length) * 100) : 0) + "%";
+    const list = document.getElementById("lock-list");
+    list.innerHTML = steps.map((s) =>
+      '<label class="lock-row' + (st[s.id] ? " done" : "") + '"><input type="checkbox" data-lock="' + esc(s.id) + '"' + (st[s.id] ? " checked" : "") + ">" +
+      '<span class="lock-text"><span class="item-title">' + esc(s.title) + '</span><span class="item-meta">' + esc(s.where) + "</span></span></label>"
+    ).join("");
+    list.querySelectorAll("input[data-lock]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const cur = readLockState();
+        if (cb.checked) cur[cb.dataset.lock] = true; else delete cur[cb.dataset.lock];
+        writeLockState(cur);
+        renderLockdown();
+      });
+    });
+  }
+
+  function openHashTab() {
+    const tab = (location.hash || "").replace("#", "");
+    if (tab && panels[tab]) {
+      const btn = document.querySelector('.nav-row[data-tab="' + tab + '"]');
+      if (btn && !btn.classList.contains("active")) btn.click();
+    }
+  }
+  window.addEventListener("hashchange", openHashTab);
+  openHashTab();
 
   loadMeta();
 })();

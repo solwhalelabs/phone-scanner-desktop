@@ -12,7 +12,7 @@
     <div class="brand">
       <img class="brand-logo" src="/logo.png" alt="SolWhale Labs" width="26" height="26">
       <span class="brand-name">SolWhale Desktop</span>
-      <span class="ver-pill" id="app-ver">v2.0.0</span>
+      <span class="ver-pill" id="app-ver">v2.1.0</span>
     </div>
     <div class="top-right">
       <span class="local-pill"><span class="live-dot" aria-hidden="true"></span>Local · 127.0.0.1</span>
@@ -99,6 +99,41 @@
           <span class="nav-text">
             <span class="nav-title">Photo Cleaner</span>
             <span class="nav-sub">Strip EXIF &amp; GPS</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
+      </nav>
+      <div class="nav-group-label">Phone Hardening</div>
+      <nav class="nav-list" role="tablist">
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="hardening">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">Hardening Check</span>
+            <span class="nav-sub">Backup &amp; USB posture</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
+
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="persistence">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">Persistence Inspector</span>
+            <span class="nav-sub">Admins, access &amp; profiles</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
+
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="lockdown">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">Lockdown Guide</span>
+            <span class="nav-sub">iPhone &amp; Android steps</span>
           </span>
           <span class="nav-chev" aria-hidden="true">&#8250;</span>
         </button>
@@ -293,6 +328,90 @@
             <span class="drop-title">Drop photo or click to strip metadata</span>
             <span class="drop-sub" id="photo-file-label">Processed 100% locally — never uploaded</span>
           </label>
+        </div>
+      </section>
+
+      <!-- 8. Hardening Check -->
+      <section class="panel" id="panel-hardening">
+        <div class="panel-head">
+          <div>
+            <h1>Hardening Check</h1>
+            <p class="panel-sub">Backup encryption &amp; USB posture</p>
+          </div>
+          <span class="meta-pill">Read-only</span>
+        </div>
+
+        <div class="surface">
+          <div class="seg-inline" role="tablist" aria-label="Phone type">
+            <button class="seg-pill active" type="button" data-hsrc="iphone">iPhone</button>
+            <button class="seg-pill" type="button" data-hsrc="android">Android</button>
+          </div>
+          <div id="hard-iphone">
+            <div id="hard-detected" class="chip-row"></div>
+            <label class="field-label" for="hard-path">Backup folder path</label>
+            <div class="cmd-row">
+              <input id="hard-path" type="text" placeholder="MobileSync/Backup/&lt;device-id&gt;" autocomplete="off" spellcheck="false">
+              <button id="btn-hard-iphone" class="btn-solid">Check Backup</button>
+            </div>
+          </div>
+          <div id="hard-android" class="hidden">
+            <div class="action-row-spread">
+              <span class="row-label">Connect Android via USB</span>
+              <button id="btn-hard-android" class="btn-solid">Check Phone</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Persistence Inspector -->
+      <section class="panel" id="panel-persistence">
+        <div class="panel-head">
+          <div>
+            <h1>Persistence Inspector</h1>
+            <p class="panel-sub">Admins, accessibility, VPN &amp; profiles</p>
+          </div>
+          <span class="meta-pill">Read-only</span>
+        </div>
+
+        <div class="surface">
+          <div class="seg-inline" role="tablist" aria-label="Phone type">
+            <button class="seg-pill active" type="button" data-psrc="iphone">iPhone</button>
+            <button class="seg-pill" type="button" data-psrc="android">Android</button>
+          </div>
+          <div id="pers-iphone">
+            <div id="pers-detected" class="chip-row"></div>
+            <label class="field-label" for="pers-path">Backup folder path</label>
+            <div class="cmd-row">
+              <input id="pers-path" type="text" placeholder="MobileSync/Backup/&lt;device-id&gt;" autocomplete="off" spellcheck="false">
+              <button id="btn-pers-iphone" class="btn-solid">Inspect Backup</button>
+            </div>
+          </div>
+          <div id="pers-android" class="hidden">
+            <div class="action-row-spread">
+              <span class="row-label">Connect Android via USB</span>
+              <button id="btn-pers-android" class="btn-solid">Inspect Phone</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Lockdown Guide -->
+      <section class="panel" id="panel-lockdown">
+        <div class="panel-head">
+          <div>
+            <h1>Lockdown Guide</h1>
+            <p class="panel-sub">Lock down USB &amp; backups</p>
+          </div>
+          <span class="meta-pill" id="lock-progress">0 / 0</span>
+        </div>
+
+        <div class="surface">
+          <div class="seg-inline" role="tablist" aria-label="Phone type">
+            <button class="seg-pill active" type="button" data-lsrc="ios">iPhone</button>
+            <button class="seg-pill" type="button" data-lsrc="android">Android</button>
+          </div>
+          <div class="lock-bar" aria-hidden="true"><span id="lock-bar-fill"></span></div>
+          <div id="lock-list" class="lock-list"></div>
         </div>
       </section>
 
