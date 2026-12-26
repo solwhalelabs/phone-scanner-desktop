@@ -15,6 +15,8 @@ import (
 	"github.com/solwhalelabs/phone-scanner-desktop/internal/web"
 )
 
+const AppVersion = "2.0.0"
+
 func main() {
 	iphoneBackup := flag.String("iphone-backup", "", "Path to an unencrypted local iPhone backup directory")
 	ndjsonFile := flag.String("ndjson", "", "Path to an iPhone App Privacy Report (.ndjson) file")
@@ -23,7 +25,7 @@ func main() {
 	noBrowser := flag.Bool("no-browser", false, "Start local web UI without opening the browser")
 	addr := flag.String("addr", "127.0.0.1:0", "Local bind address (127.0.0.1 only)")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "NullSpy (by SolWhale Labs) — local-only iPhone & Android spyware scanner\n\nUsage:\n")
+		fmt.Fprintf(os.Stderr, "SolWhale Desktop v%s — local-only security toolkit by SolWhale Labs\n\nUsage:\n", AppVersion)
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -66,7 +68,7 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 		if asJSON {
 			printJSON(report)
 		} else {
-			fmt.Printf("=== NullSpy · iPhone Backup: %s ===\n", report.BackupPath)
+			fmt.Printf("=== SolWhale Desktop · iPhone Backup: %s ===\n", report.BackupPath)
 			if report.Encrypted {
 				fmt.Printf("Status: ENCRYPTED — %s\n", report.Message)
 			} else {
@@ -97,15 +99,15 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 		if asJSON {
 			printJSON(report)
 		} else {
-			fmt.Printf("=== NullSpy · App Privacy Report: %s ===\n", ndjsonPath)
-			fmt.Printf("Lines: %d | Unique domains: %d | Matches: %d\n",
+			fmt.Printf("=== SolWhale Desktop · App Privacy Report: %s ===\n", ndjsonPath)
+			fmt.Printf("Lines parsed: %d | Unique domains: %d | Matches: %d\n",
 				report.LinesParsed, report.UniqueDomains, len(report.Matches))
 			for _, m := range report.Matches {
-				fmt.Printf("  [MATCH] %s (host=%s, bundle=%s)\n", m.Indicator, m.Domain, m.BundleID)
+				fmt.Printf("  [MATCH] %s -> %s (app: %s)\n", m.Indicator, m.Domain, m.BundleID)
 			}
-		}
-		if report.Status == "clean" && !asJSON {
-			fmt.Println("No match does not prove a device is uncompromised.")
+			if report.Status == "clean" {
+				fmt.Println("No match does not prove a device is uncompromised.")
+			}
 		}
 		if report.Status == "matches" {
 			hasAlerts = true
@@ -117,19 +119,19 @@ func runCLI(backupDir, ndjsonPath string, runADB, asJSON bool, domIdx *indicator
 		if asJSON {
 			printJSON(report)
 		} else {
-			fmt.Println("=== NullSpy · Android ADB Scan ===")
+			fmt.Printf("=== SolWhale Desktop · Android ADB ===\n")
 			if report.Message != "" {
 				fmt.Printf("Status: %s — %s\n", report.Status, report.Message)
 			} else {
 				fmt.Printf("Device: %s | Total apps: %d | User apps: %d | Sideloaded: %d | Alerts: %d\n",
 					report.DeviceSerial, report.TotalPackages, report.UserPackages, report.SideloadedCount, len(report.Alerts))
 				for _, a := range report.Alerts {
-					fmt.Printf("  [ALERT:%s] %s — %v\n", a.Severity, a.Package, a.Reasons)
+					fmt.Printf("  [%s] %s — %v\n", a.Severity, a.Package, a.Reasons)
+				}
+				if report.Status == "clean" {
+					fmt.Println("No match does not prove a device is uncompromised.")
 				}
 			}
-		}
-		if report.Status == "clean" && !asJSON {
-			fmt.Println("No match does not prove a device is uncompromised.")
 		}
 		if report.Status == "matches" {
 			hasAlerts = true

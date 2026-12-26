@@ -17,7 +17,10 @@ import (
 	"github.com/solwhalelabs/phone-scanner-desktop/internal/android"
 	"github.com/solwhalelabs/phone-scanner-desktop/internal/indicators"
 	"github.com/solwhalelabs/phone-scanner-desktop/internal/iphone"
+	"github.com/solwhalelabs/phone-scanner-desktop/internal/tools"
 )
+
+const AppVersion = "2.0.0"
 
 //go:embed static/*
 var staticFS embed.FS
@@ -52,6 +55,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/scan/ndjson", s.handleScanNDJSON)
 	mux.HandleFunc("/api/scan/iphone-backup", s.handleScanBackup)
 	mux.HandleFunc("/api/scan/adb", s.handleScanADB)
+	mux.HandleFunc("/api/tools/room-sweep", s.handleRoomSweep)
+	mux.HandleFunc("/api/tools/passgen", s.handlePassGen)
+	mux.HandleFunc("/api/tools/scam-shield", s.handleScamShield)
+	mux.HandleFunc("/api/tools/photo-clean", s.handlePhotoClean)
 	mux.Handle("/", fileServer)
 
 	return withSecurityHeaders(mux)
@@ -59,7 +66,7 @@ func (s *Server) Handler() http.Handler {
 
 func withSecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
@@ -87,6 +94,8 @@ func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
+		"appName":          "SolWhale Desktop",
+		"version":          AppVersion,
 		"indicatorsCount":  s.DomainIdx.Count(),
 		"indicatorsSource": s.DomainIdx.Meta.Source,
 		"indicatorsDate":   s.DomainIdx.Meta.Updated,
@@ -163,6 +172,91 @@ func (s *Server) handleScanADB(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, report)
 }
 
+func (s *Server) handleRoomSweep(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req tools.RoomSweepRequest
+	_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req)
+	report, err := tools.RunRoomSweep(r.Context(), req)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, report)
+}
+
+func (s *Server) handlePassGen(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req tools.PassGenRequest
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON request."})
+		return
+	}
+	res, err := tools.GeneratePassword(req)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+func (s *Server) handleScamShield(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req tools.ScamShieldRequest
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON request."})
+		return
+	}
+	res, err := tools.CheckURL(r.Context(), req, s.DomainIdx)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+func (s *Server) handlePhotoClean(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 32<<20)
+	if err := r.ParseMultipartForm(32 << 20); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Could not parse image file (max 32 MB)."})
+		return
+	}
+	file, header, err := r.FormFile("file")
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing file field."})
+		return
+	}
+	defer file.Close()
+
+	raw, err := io.ReadAll(io.LimitReader(file, 32<<20))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Could not read image bytes."})
+		return
+	}
+	name := "photo.jpg"
+	if header != nil && header.Filename != "" {
+		name = header.Filename
+	}
+	res, err := tools.CleanPhotoMetadata(name, raw)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
 func writeJSON(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
@@ -178,8 +272,8 @@ func ListenAndServe(ctx context.Context, addr string, openBrowser bool, srv *Ser
 		return err
 	}
 	url := fmt.Sprintf("http://%s/", ln.Addr().String())
-	fmt.Printf("NullSpy (by SolWhale Labs) running locally at %s\n", url)
-	fmt.Println("Nothing leaves your computer. Press Ctrl+C to stop.")
+	fmt.Printf("SolWhale Desktop v%s running locally at %s\n", AppVersion, url)
+	fmt.Println("All data stays on this machine. Press Ctrl+C to stop.")
 
 	httpServer := &http.Server{
 		Handler:           srv.Handler(),

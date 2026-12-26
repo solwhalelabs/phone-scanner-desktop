@@ -3,82 +3,306 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NullSpy — SolWhale Labs</title>
+  <title>SolWhale Desktop</title>
+  <link rel="icon" type="image/png" href="/logo.png">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body data-mode="iphone">
-  <div class="ambient" aria-hidden="true"></div>
-
+<body>
   <header class="topbar">
     <div class="brand">
-      <span class="dot" aria-hidden="true"></span>
-      <span>SolWhale Labs</span>
+      <img class="brand-logo" src="/logo.png" alt="SolWhale Labs" width="26" height="26">
+      <span class="brand-name">SolWhale Desktop</span>
+      <span class="ver-pill" id="app-ver">v2.0.0</span>
     </div>
-    <div class="badge-local">Local Only · 127.0.0.1</div>
+    <div class="top-right">
+      <span class="local-pill"><span class="live-dot" aria-hidden="true"></span>Local · 127.0.0.1</span>
+    </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <h1>NullSpy</h1>
-      <p class="subhead">Local iPhone &amp; Android spyware checks. Zero cloud upload.</p>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Tools">
+      <div class="nav-group-label">Phone Spyware</div>
+      <nav class="nav-list" role="tablist">
+        <button class="nav-row active" role="tab" aria-selected="true" data-tab="backup">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">iPhone Backup</span>
+            <span class="nav-sub">Finder &amp; iTunes scan</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
 
-      <div class="segmented" role="tablist" aria-label="Scanner mode">
-        <button class="seg-btn active" role="tab" aria-selected="true" data-tab="backup">iPhone Backup</button>
-        <button class="seg-btn" role="tab" aria-selected="false" data-tab="ndjson">App Privacy</button>
-        <button class="seg-btn" role="tab" aria-selected="false" data-tab="adb">Android ADB</button>
-      </div>
-    </section>
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="ndjson">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">App Privacy</span>
+            <span class="nav-sub">Check .ndjson logs</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
 
-    <section class="panel active" id="panel-backup">
-      <div class="card">
-        <h2>iPhone Backup Check</h2>
-        <p class="hint">Scans unencrypted local Finder or iTunes backups for SMS links, Safari history, and configuration profiles.</p>
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="adb">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 1v3M14 1v3M10 20v3M14 20v3"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">Android USB</span>
+            <span class="nav-sub">Connected ADB scan</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
+      </nav>
 
-        <div id="detected-backups" class="detected-list"></div>
+      <div class="nav-group-label">Local Toolkit</div>
+      <nav class="nav-list" role="tablist">
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="roomsweep">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="12" x2="18.4" y2="5.6"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">Room Sweep</span>
+            <span class="nav-sub">LAN devices &amp; ports</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
 
-        <label class="field-label" for="backup-path">Backup folder path</label>
-        <div class="input-row">
-          <input id="backup-path" type="text" placeholder="/Users/you/Library/Application Support/MobileSync/Backup/..." autocomplete="off" spellcheck="false">
-          <button id="btn-scan-backup" class="btn-primary">Scan Backup</button>
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="passgen">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">PassGen</span>
+            <span class="nav-sub">Passwords &amp; passphrases</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
+
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="scamshield">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">Scam Shield</span>
+            <span class="nav-sub">URL, DNS &amp; TLS check</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
+
+        <button class="nav-row" role="tab" aria-selected="false" data-tab="photoclean">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-4 4-2-2-5 5"/></svg>
+          </span>
+          <span class="nav-text">
+            <span class="nav-title">Photo Cleaner</span>
+            <span class="nav-sub">Strip EXIF &amp; GPS</span>
+          </span>
+          <span class="nav-chev" aria-hidden="true">&#8250;</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="workspace">
+      <!-- 1. iPhone Backup -->
+      <section class="panel active" id="panel-backup">
+        <div class="panel-head">
+          <div>
+            <h1>iPhone Backup</h1>
+            <p class="panel-sub">Local Finder &amp; iTunes spyware check</p>
+          </div>
+          <span class="meta-pill" id="pill-amnesty">1,438 indicators</span>
         </div>
-      </div>
-    </section>
 
-    <section class="panel" id="panel-ndjson">
-      <div class="card">
-        <h2>App Privacy Report (.ndjson)</h2>
-        <p class="hint">iPhone: Settings &rarr; Privacy &amp; Security &rarr; App Privacy Report &rarr; Export.</p>
-
-        <label class="dropzone" id="dropzone" for="ndjson-file">
-          <input id="ndjson-file" type="file" accept=".ndjson,.json,.txt">
-          <span class="drop-title">Drop .ndjson file or click to select</span>
-          <span class="drop-sub" id="file-label">Matches locally against 1,438 Amnesty NSO Pegasus indicators</span>
-        </label>
-
-        <label class="field-label" for="ndjson-text">Or paste suspicious links or domains</label>
-        <textarea id="ndjson-text" rows="3" placeholder="https://example.com"></textarea>
-        <div class="actions">
-          <button id="btn-scan-ndjson" class="btn-primary">Run Check</button>
+        <div class="surface">
+          <div id="detected-backups" class="chip-row"></div>
+          <label class="field-label" for="backup-path">Backup folder path</label>
+          <div class="cmd-row">
+            <input id="backup-path" type="text" placeholder="/Users/you/Library/Application Support/MobileSync/Backup/..." autocomplete="off" spellcheck="false">
+            <button id="btn-scan-backup" class="btn-solid">Scan Backup</button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="panel" id="panel-adb">
-      <div class="card">
-        <h2>Connected Android (ADB)</h2>
-        <p class="hint">Checks sideloaded apps, Accessibility + Device Admin combinations, and known stalkerware packages over USB.</p>
-        <div class="actions">
-          <button id="btn-scan-adb" class="btn-primary btn-blue">Scan Connected Android</button>
+      <!-- 2. App Privacy (.ndjson) -->
+      <section class="panel" id="panel-ndjson">
+        <div class="panel-head">
+          <div>
+            <h1>App Privacy</h1>
+            <p class="panel-sub">Check iPhone .ndjson domain logs</p>
+          </div>
+          <span class="meta-pill">On-device</span>
         </div>
-      </div>
-    </section>
 
-    <section id="results" class="results hidden" aria-live="polite"></section>
+        <div class="surface">
+          <label class="dropzone" id="dropzone-ndjson" for="ndjson-file">
+            <input id="ndjson-file" type="file" accept=".ndjson,.json,.txt">
+            <span class="drop-title">Drop .ndjson file or click to select</span>
+            <span class="drop-sub" id="ndjson-file-label">Settings &rarr; Privacy &amp; Security &rarr; App Privacy Report</span>
+          </label>
 
-    <footer class="foot">
-      <span id="meta-line">1,438 Amnesty Tech NSO Pegasus indicators (2021-07-18) · Runs 100% on your computer.</span>
-    </footer>
-  </main>
+          <label class="field-label" for="ndjson-text">Or paste domains</label>
+          <textarea id="ndjson-text" rows="3" placeholder="example.com"></textarea>
+          <div class="action-bar">
+            <button id="btn-scan-ndjson" class="btn-solid">Run Check</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Android USB (ADB) -->
+      <section class="panel" id="panel-adb">
+        <div class="panel-head">
+          <div>
+            <h1>Android USB</h1>
+            <p class="panel-sub">Sideloaded apps &amp; stalkerware check</p>
+          </div>
+          <span class="meta-pill" id="pill-stalkerware">614 indicators</span>
+        </div>
+
+        <div class="surface">
+          <div class="action-row-spread">
+            <span class="row-label">Connect Android via USB with Debugging enabled</span>
+            <button id="btn-scan-adb" class="btn-solid">Scan Device</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Room Sweep -->
+      <section class="panel" id="panel-roomsweep">
+        <div class="panel-head">
+          <div>
+            <h1>Room Sweep</h1>
+            <p class="panel-sub">LAN devices, open ports &amp; router checks</p>
+          </div>
+          <span class="meta-pill">Local LAN</span>
+        </div>
+
+        <div class="surface">
+          <label class="field-label" for="sweep-subnet">Subnet (leave blank to auto-detect)</label>
+          <div class="cmd-row">
+            <input id="sweep-subnet" type="text" placeholder="Auto-detect local /24 (e.g. 192.168.1.0/24)" autocomplete="off" spellcheck="false">
+            <button id="btn-room-sweep" class="btn-solid">Sweep Network</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PassGen -->
+      <section class="panel" id="panel-passgen">
+        <div class="panel-head">
+          <div>
+            <h1>PassGen</h1>
+            <p class="panel-sub">Local cryptographic passwords &amp; passphrases</p>
+          </div>
+          <span class="meta-pill">crypto/rand</span>
+        </div>
+
+        <div class="surface">
+          <div class="pass-output-bar">
+            <code id="pass-output" class="pass-code">Click Generate</code>
+            <div class="pass-btns">
+              <button id="btn-pass-copy" class="btn-ghost" type="button">Copy</button>
+              <button id="btn-pass-gen" class="btn-solid" type="button">Generate</button>
+            </div>
+          </div>
+
+          <div class="pass-meta-row" id="pass-meta">
+            <span class="pill pill-clean" id="pass-strength">Strong</span>
+            <span class="muted-text" id="pass-entropy">0 bits</span>
+          </div>
+
+          <div class="seg-inline" role="tablist" aria-label="Generator mode">
+            <button class="seg-pill active" type="button" data-pgmode="password">Password</button>
+            <button class="seg-pill" type="button" data-pgmode="passphrase">Passphrase</button>
+          </div>
+
+          <div id="pg-opts-password" class="opts-grid">
+            <label class="range-field">
+              <span>Length: <strong id="pg-len-val">20</strong></span>
+              <input id="pg-length" type="range" min="8" max="64" value="20">
+            </label>
+            <div class="toggle-row">
+              <label class="chk"><input id="pg-upper" type="checkbox" checked><span>A-Z</span></label>
+              <label class="chk"><input id="pg-lower" type="checkbox" checked><span>a-z</span></label>
+              <label class="chk"><input id="pg-digits" type="checkbox" checked><span>0-9</span></label>
+              <label class="chk"><input id="pg-symbols" type="checkbox" checked><span>!@#</span></label>
+              <label class="chk"><input id="pg-noambig" type="checkbox"><span>No 0O1lI</span></label>
+            </div>
+          </div>
+
+          <div id="pg-opts-passphrase" class="opts-grid hidden">
+            <label class="range-field">
+              <span>Words: <strong id="pg-words-val">5</strong></span>
+              <input id="pg-words" type="range" min="3" max="10" value="5">
+            </label>
+            <div class="toggle-row">
+              <label class="chk"><input id="pg-cap" type="checkbox" checked><span>Capitalize</span></label>
+              <label class="chk"><input id="pg-num" type="checkbox" checked><span>Add number</span></label>
+              <label class="sep-select">
+                <span>Separator</span>
+                <select id="pg-sep">
+                  <option value="-">Hyphen (-)</option>
+                  <option value=".">Dot (.)</option>
+                  <option value="_">Underscore (_)</option>
+                  <option value=" ">Space</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div id="pass-alts" class="alts-list"></div>
+        </div>
+      </section>
+
+      <!-- 6. Scam Shield -->
+      <section class="panel" id="panel-scamshield">
+        <div class="panel-head">
+          <div>
+            <h1>Scam Shield</h1>
+            <p class="panel-sub">URL, homograph, DNS &amp; TLS check</p>
+          </div>
+          <span class="meta-pill">Link Inspector</span>
+        </div>
+
+        <div class="surface">
+          <label class="field-label" for="scam-input">URL or domain</label>
+          <div class="cmd-row">
+            <input id="scam-input" type="text" placeholder="https://example.com" autocomplete="off" spellcheck="false">
+            <button id="btn-scam-check" class="btn-solid">Inspect</button>
+          </div>
+          <div class="toggle-row top-gap">
+            <label class="chk"><input id="scam-live" type="checkbox" checked><span>Include live DNS, TLS &amp; redirect check</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Photo GPS Cleaner -->
+      <section class="panel" id="panel-photoclean">
+        <div class="panel-head">
+          <div>
+            <h1>Photo Cleaner</h1>
+            <p class="panel-sub">Lossless EXIF &amp; GPS metadata stripper</p>
+          </div>
+          <span class="meta-pill">JPEG · PNG</span>
+        </div>
+
+        <div class="surface">
+          <label class="dropzone" id="dropzone-photo" for="photo-file">
+            <input id="photo-file" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+            <span class="drop-title">Drop photo or click to strip metadata</span>
+            <span class="drop-sub" id="photo-file-label">Processed 100% locally — never uploaded</span>
+          </label>
+        </div>
+      </section>
+
+      <section id="results" class="results hidden" aria-live="polite"></section>
+
+      <footer class="foot">
+        <span>&copy; 2026 SolWhale Labs.</span>
+      </footer>
+    </main>
+  </div>
 
   <script src="/app.js" defer></script>
 </body>
