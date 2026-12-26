@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -105,7 +106,24 @@ var ouiVendors = map[string]string{
 	"A4:4C:C8": "Dell",
 }
 
+type SweepProgress struct {
+	Stage     string `json:"stage"`
+	Detail    string `json:"detail"`
+	Probed    int    `json:"probed"`
+	Total     int    `json:"total"`
+	Found     int    `json:"found"`
+	ElapsedMs int64  `json:"elapsedMs"`
+}
+
+func DetectLocalNetwork() (string, string) {
+	return detectLocalSubnet()
+}
+
 func RunRoomSweep(ctx context.Context, req RoomSweepRequest) (*RoomSweepReport, error) {
+	return RunRoomSweepWithProgress(ctx, req, nil)
+}
+
+func RunRoomSweepWithProgress(ctx context.Context, req RoomSweepRequest, onProgress func(SweepProgress)) (*RoomSweepReport, error) {
 	start := time.Now()
 	localIP, defaultSubnet := detectLocalSubnet()
 
@@ -145,8 +163,24 @@ func RunRoomSweep(ctx context.Context, req RoomSweepRequest) (*RoomSweepReport, 
 		_, ipNet, _ = net.ParseCIDR(targetSubnet)
 	}
 
-	arpMap := readARPTable(ctx)
+	emit := func(stage, detail string, probed, total, found int) {
+		if onProgress != nil {
+			onProgress(SweepProgress{
+				Stage:     stage,
+				Detail:    detail,
+				Probed:    probed,
+				Total:     total,
+				Found:     found,
+				ElapsedMs: time.Since(start).Milliseconds(),
+			})
+		}
+	}
+
 	ips := expandSubnetIPs(ipNet)
+	totalIPs := len(ips)
+	emit("arp", "Reading local ARP neighbor table", 0, totalIPs, 0)
+	arpMap := readARPTable(ctx)
+	emit("probe", fmt.Sprintf("Probing %d hosts across %d ports", totalIPs, len(sweepPorts)), 0, totalIPs, 0)
 
 	// Cap concurrency for fast, gentle local probing
 	const workers = 48
@@ -163,9 +197,12 @@ func RunRoomSweep(ctx context.Context, req RoomSweepRequest) (*RoomSweepReport, 
 	close(jobs)
 
 	var (
-		mu      sync.Mutex
-		results []probeResult
-		wg      sync.WaitGroup
+		mu          sync.Mutex
+		progressMu  sync.Mutex
+		results     []probeResult
+		wg          sync.WaitGroup
+		probedCount int32
+		foundCount  int32
 	)
 
 	scanCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
@@ -181,6 +218,7 @@ func RunRoomSweep(ctx context.Context, req RoomSweepRequest) (*RoomSweepReport, 
 				}
 				mac := arpMap[targetIP]
 				ports := probeHostPorts(scanCtx, targetIP)
+				hit := false
 				if len(ports) > 0 || mac != "" || targetIP == localIP {
 					mu.Lock()
 					results = append(results, probeResult{
@@ -189,11 +227,21 @@ func RunRoomSweep(ctx context.Context, req RoomSweepRequest) (*RoomSweepReport, 
 						openPorts: ports,
 					})
 					mu.Unlock()
+					atomic.AddInt32(&foundCount, 1)
+					hit = true
+				}
+				p := int(atomic.AddInt32(&probedCount, 1))
+				if onProgress != nil && (hit || p%8 == 0 || p == totalIPs) {
+					f := int(atomic.LoadInt32(&foundCount))
+					progressMu.Lock()
+					emit("probe", fmt.Sprintf("Probed %d / %d hosts (%d live)", p, totalIPs, f), p, totalIPs, f)
+					progressMu.Unlock()
 				}
 			}
 		}()
 	}
 	wg.Wait()
+	emit("resolve", "Resolving hostnames & router checks", totalIPs, totalIPs, len(results))
 
 	// Refresh ARP after probes in case OS learned new neighbors
 	freshARP := readARPTable(ctx)

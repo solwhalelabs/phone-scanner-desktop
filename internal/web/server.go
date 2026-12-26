@@ -20,7 +20,7 @@ import (
 	"github.com/solwhalelabs/phone-scanner-desktop/internal/tools"
 )
 
-const AppVersion = "2.1.0"
+const AppVersion = "2.2.0"
 
 //go:embed static/*
 var staticFS embed.FS
@@ -56,6 +56,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/scan/iphone-backup", s.handleScanBackup)
 	mux.HandleFunc("/api/scan/adb", s.handleScanADB)
 	mux.HandleFunc("/api/tools/room-sweep", s.handleRoomSweep)
+	mux.HandleFunc("/api/tools/room-sweep/stream", s.handleRoomSweepStream)
 	mux.HandleFunc("/api/tools/passgen", s.handlePassGen)
 	mux.HandleFunc("/api/tools/scam-shield", s.handleScamShield)
 	mux.HandleFunc("/api/tools/photo-clean", s.handlePhotoClean)
@@ -96,6 +97,7 @@ func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	localIP, localSubnet := tools.DetectLocalNetwork()
 	writeJSON(w, http.StatusOK, map[string]any{
 		"appName":          "SolWhale Desktop",
 		"version":          AppVersion,
@@ -105,6 +107,8 @@ func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
 		"referenceUrl":     s.DomainIdx.Meta.ReferenceURL,
 		"stalkerwareCount": len(s.StalkerIdx.Meta.Packages),
 		"detectedBackups":  iphone.DetectBackups(),
+		"localIP":          localIP,
+		"localSubnet":      localSubnet,
 		"os":               runtime.GOOS,
 	})
 }
@@ -188,6 +192,58 @@ func (s *Server) handleRoomSweep(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, report)
+}
+
+
+func (s *Server) handleRoomSweepStream(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req tools.RoomSweepRequest
+	_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req)
+
+	// Validate subnet before switching to SSE so bad requests get 400 JSON
+	if sub := strings.TrimSpace(req.Subnet); sub != "" {
+		ip, _, err := net.ParseCIDR(sub)
+		if err != nil {
+			ip = net.ParseIP(sub)
+		}
+		if ip == nil || ip.To4() == nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "enter a valid LAN subnet such as 192.168.1.0/24"})
+			return
+		}
+		v4 := ip.To4()
+		if v4[0] != 10 && !(v4[0] == 172 && v4[1] >= 16 && v4[1] <= 31) && !(v4[0] == 192 && v4[1] == 168) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Room Sweep only scans local LAN ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)"})
+			return
+		}
+	}
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	flusher, _ := w.(http.Flusher)
+
+	sendEvent := func(event string, payload any) {
+		b, err := json.Marshal(payload)
+		if err != nil {
+			return
+		}
+		_, _ = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, b)
+		if flusher != nil {
+			flusher.Flush()
+		}
+	}
+
+	report, err := tools.RunRoomSweepWithProgress(r.Context(), req, func(p tools.SweepProgress) {
+		sendEvent("progress", p)
+	})
+	if err != nil {
+		sendEvent("error", map[string]string{"error": err.Error()})
+		return
+	}
+	sendEvent("done", report)
 }
 
 func (s *Server) handlePassGen(w http.ResponseWriter, r *http.Request) {

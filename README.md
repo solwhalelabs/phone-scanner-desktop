@@ -28,7 +28,7 @@ App page & downloads: https://solwhalelabs.com/nullspy/
 Run the binary to launch the local dark UI on `127.0.0.1` and open your browser:
 
 ```bash
-./solwhale-desktop-v2.1.0-linux-amd64
+./solwhale-desktop-v2.2.0-linux-amd64
 ```
 
 ### CLI Mode

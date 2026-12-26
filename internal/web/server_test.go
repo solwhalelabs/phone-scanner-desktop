@@ -114,4 +114,12 @@ func TestWebAPIToolsPassGenScamShieldAndPhotoClean(t *testing.T) {
 	if rsRec.Code != http.StatusBadRequest {
 		t.Fatalf("room-sweep external CIDR expected 400, got %d", rsRec.Code)
 	}
+	// Room Sweep stream also rejects external CIDR with 400
+	rssReq := httptest.NewRequest(http.MethodPost, "http://127.0.0.1:8080/api/tools/room-sweep/stream",
+		strings.NewReader(`{"subnet":"1.1.1.0/24"}`))
+	rssRec := httptest.NewRecorder()
+	h.ServeHTTP(rssRec, rssReq)
+	if rssRec.Code != http.StatusBadRequest {
+		t.Fatalf("room-sweep stream external CIDR expected 400, got %d", rssRec.Code)
+	}
 }

@@ -15,7 +15,7 @@ import (
 	"github.com/solwhalelabs/phone-scanner-desktop/internal/web"
 )
 
-const AppVersion = "2.1.0"
+const AppVersion = "2.2.0"
 
 func main() {
 	iphoneBackup := flag.String("iphone-backup", "", "Path to an unencrypted local iPhone backup directory")

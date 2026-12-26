@@ -1,21 +1,21 @@
 (function () {
   const navRows = document.querySelectorAll(".nav-row");
   const panels = {
-    backup: document.getElementById("panel-backup"),
-    ndjson: document.getElementById("panel-ndjson"),
-    adb: document.getElementById("panel-adb"),
+    overview: document.getElementById("panel-overview"),
+    hardening: document.getElementById("panel-hardening"),
+    persistence: document.getElementById("panel-persistence"),
+    lockdown: document.getElementById("panel-lockdown"),
+    spyware: document.getElementById("panel-spyware"),
     roomsweep: document.getElementById("panel-roomsweep"),
     passgen: document.getElementById("panel-passgen"),
     scamshield: document.getElementById("panel-scamshield"),
     photoclean: document.getElementById("panel-photoclean"),
-    hardening: document.getElementById("panel-hardening"),
-    persistence: document.getElementById("panel-persistence"),
-    lockdown: document.getElementById("panel-lockdown"),
   };
   const resultsEl = document.getElementById("results");
 
   let selectedNDJSON = null;
   let passMode = "password";
+  let liveTimerRAF = null;
 
   function esc(str) {
     return String(str || "")
@@ -31,43 +31,135 @@
     return (n / (1024 * 1024)).toFixed(2) + " MB";
   }
 
+  function formatMs(ms) {
+    if (ms < 1000) return Math.round(ms) + " ms";
+    return (ms / 1000).toFixed(2) + "s";
+  }
+
+  function stopLiveTimer() {
+    if (liveTimerRAF !== null) {
+      cancelAnimationFrame(liveTimerRAF);
+      liveTimerRAF = null;
+    }
+  }
+
   function clearResults() {
+    stopLiveTimer();
     resultsEl.classList.add("hidden");
     resultsEl.innerHTML = "";
   }
 
-  function showLoading(label) {
-    resultsEl.classList.remove("hidden");
-    resultsEl.innerHTML =
-      '<div class="res-head"><strong>' + esc(label) + '</strong><span class="pill pill-warn">Running</span></div>';
-  }
-
   function showError(msg) {
+    stopLiveTimer();
     resultsEl.classList.remove("hidden");
     resultsEl.innerHTML =
       '<div class="res-head"><strong>Error</strong><span class="pill pill-danger">Failed</span></div>' +
       '<div class="item-meta">' + esc(msg) + "</div>";
   }
 
-  navRows.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      navRows.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      Object.entries(panels).forEach(([k, el]) => {
-        el.classList.toggle("active", k === target);
-      });
-      clearResults();
-      if (target === "passgen" && document.getElementById("pass-output").textContent === "Click Generate") {
-        runPassGen();
+  // Real live telemetry HUD with real elapsed timer (no fake progress delays)
+  function startLiveTelemetry(title, stages) {
+    stopLiveTimer();
+    const t0 = performance.now();
+    resultsEl.classList.remove("hidden");
+    resultsEl.innerHTML =
+      '<div class="res-head"><strong>' + esc(title) + '</strong>' +
+      '<div style="display:flex;gap:8px;align-items:center">' +
+      '<span class="pill pill-info" id="tele-elapsed">0 ms</span>' +
+      '<span class="pill pill-warn" id="tele-state">LIVE</span></div></div>' +
+      '<div class="item-meta" id="tele-detail">Running local inspection...</div>' +
+      '<div class="tele-hud-bar"><div class="tele-hud-fill indeterminate" id="tele-bar"></div></div>' +
+      '<div class="tele-stages" id="tele-stages">' +
+      stages.map((s, i) => '<span class="stage-chip' + (i === 0 ? " active" : "") + '" data-stage="' + esc(s.id) + '">' + esc(s.label) + "</span>").join("") +
+      "</div>";
+
+    const tick = () => {
+      const el = document.getElementById("tele-elapsed");
+      if (el) {
+        el.textContent = formatMs(performance.now() - t0);
+        liveTimerRAF = requestAnimationFrame(tick);
       }
-      if (target === "lockdown") renderLockdown();
-      if (location.hash !== "#" + target) history.replaceState(null, "", "#" + target);
+    };
+    liveTimerRAF = requestAnimationFrame(tick);
+    return t0;
+  }
+
+  function updateTelemetryStage(stageId, detail, pct) {
+    const det = document.getElementById("tele-detail");
+    if (det && detail) det.textContent = detail;
+    const bar = document.getElementById("tele-bar");
+    if (bar && typeof pct === "number") {
+      bar.classList.remove("indeterminate");
+      bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    }
+    const chips = document.querySelectorAll("#tele-stages .stage-chip");
+    let seen = false;
+    chips.forEach((chip) => {
+      const id = chip.getAttribute("data-stage");
+      if (id === stageId) {
+        chip.classList.remove("done");
+        chip.classList.add("active");
+        seen = true;
+      } else if (!seen) {
+        chip.classList.remove("active");
+        chip.classList.add("done");
+      } else {
+        chip.classList.remove("active", "done");
+      }
     });
+  }
+
+  function activateTab(target, spySub) {
+    if (!panels[target]) return;
+    navRows.forEach((b) => {
+      const on = b.dataset.tab === target;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    Object.entries(panels).forEach(([k, el]) => {
+      el.classList.toggle("active", k === target);
+    });
+    clearResults();
+    if (target === "spyware" && spySub) {
+      activateSpySub(spySub);
+    }
+    if (target === "passgen" && document.getElementById("pass-output").textContent === "Click Generate") {
+      runPassGen();
+    }
+    if (target === "lockdown") renderLockdown();
+    if (location.hash !== "#" + target) history.replaceState(null, "", "#" + target);
+  }
+
+  navRows.forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
   });
+
+  document.querySelectorAll("[data-jump]").forEach((el) => {
+    el.addEventListener("click", () => activateTab(el.getAttribute("data-jump")));
+  });
+
+  // Spyware sub-tabs
+  function activateSpySub(sub) {
+    document.querySelectorAll("[data-spy]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-spy") === sub);
+    });
+    document.getElementById("spy-backup").classList.toggle("hidden", sub !== "backup");
+    document.getElementById("spy-ndjson").classList.toggle("hidden", sub !== "ndjson");
+    document.getElementById("spy-adb").classList.toggle("hidden", sub !== "adb");
+    clearResults();
+  }
+
+  document.querySelectorAll("[data-spy]").forEach((b) => {
+    b.addEventListener("click", () => activateSpySub(b.getAttribute("data-spy")));
+  });
+
+  // Quick Scan CTA on Overview -> runs live Room Sweep stream
+  document.getElementById("btn-quick-scan").addEventListener("click", () => {
+    activateTab("roomsweep");
+    runRoomSweepStream();
+  });
+
+  let detectedList = [];
 
   async function loadMeta() {
     try {
@@ -86,13 +178,25 @@
         const s = document.getElementById("pill-stalkerware");
         if (s) s.textContent = meta.stalkerwareCount.toLocaleString() + " indicators";
       }
+      if (meta.indicatorsCount && meta.stalkerwareCount) {
+        const ei = document.getElementById("engine-iocs");
+        if (ei) ei.textContent = meta.indicatorsCount.toLocaleString() + " iOS + " + meta.stalkerwareCount.toLocaleString() + " Android";
+      }
+      if (meta.localSubnet) {
+        const tn = document.getElementById("tele-network");
+        if (tn) tn.textContent = meta.localSubnet;
+      }
+
+      detectedList = Array.isArray(meta.detectedBackups) ? meta.detectedBackups : [];
+      const tb = document.getElementById("tele-backups");
+      if (tb) tb.textContent = detectedList.length + " found";
+
+      renderDetectedChips();
       const detectedEl = document.getElementById("detected-backups");
       const backupPathEl = document.getElementById("backup-path");
-      detectedList = Array.isArray(meta.detectedBackups) ? meta.detectedBackups : [];
-      renderDetectedChips();
-      if (detectedEl && Array.isArray(meta.detectedBackups) && meta.detectedBackups.length > 0) {
+      if (detectedEl && detectedList.length > 0) {
         detectedEl.innerHTML = "";
-        meta.detectedBackups.forEach((b) => {
+        detectedList.forEach((b) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "chip-btn";
@@ -106,11 +210,15 @@
     } catch (_) {}
   }
 
-  // --- 1. iPhone Backup ---
+  // --- iPhone Backup ---
   document.getElementById("btn-scan-backup").addEventListener("click", async () => {
     const path = document.getElementById("backup-path").value.trim();
     if (!path) return showError("Enter a local iPhone backup folder path.");
-    showLoading("Scanning iPhone backup...");
+    const t0 = startLiveTelemetry("Spyware & Backup Scan · iPhone", [
+      { id: "manifest", label: "Manifest & SQLite" },
+      { id: "domains", label: "SMS & Safari IOCs" },
+      { id: "profiles", label: "Config Profiles" },
+    ]);
     try {
       const r = await fetch("/api/scan/iphone-backup", {
         method: "POST",
@@ -118,7 +226,9 @@
         body: JSON.stringify({ path }),
       });
       const d = await r.json();
+      stopLiveTimer();
       if (!r.ok) return showError(d.error || "Backup scan failed.");
+      const elapsed = formatMs(performance.now() - t0);
       let pill = '<span class="pill pill-clean">No Matches</span>';
       if (d.status === "encrypted") pill = '<span class="pill pill-warn">Encrypted</span>';
       else if (d.status === "matches") pill = '<span class="pill pill-danger">Matches Detected</span>';
@@ -129,6 +239,7 @@
       } else {
         html +=
           '<div class="stats">' +
+          "<span>Elapsed: <strong>" + elapsed + "</strong></span>" +
           "<span>SMS: <strong>" + d.smsChecked + "</strong></span>" +
           "<span>Safari URLs: <strong>" + d.historyChecked + "</strong></span>" +
           "<span>Profiles: <strong>" + d.profilesChecked + "</strong></span>" +
@@ -161,14 +272,14 @@
     }
   });
 
-  // --- 2. App Privacy (.ndjson) ---
+  // --- App Privacy (.ndjson) ---
   const ndjsonInput = document.getElementById("ndjson-file");
   const ndjsonLabel = document.getElementById("ndjson-file-label");
   const ndjsonDrop = document.getElementById("dropzone-ndjson");
 
   ndjsonInput.addEventListener("change", () => {
     selectedNDJSON = ndjsonInput.files && ndjsonInput.files[0] ? ndjsonInput.files[0] : null;
-    ndjsonLabel.textContent = selectedNDJSON ? "Selected: " + selectedNDJSON.name : "Settings -> Privacy & Security -> App Privacy Report";
+    ndjsonLabel.textContent = selectedNDJSON ? "Selected: " + selectedNDJSON.name : "App Privacy Report log";
   });
   ["dragenter", "dragover"].forEach((ev) => ndjsonDrop.addEventListener(ev, (e) => { e.preventDefault(); ndjsonDrop.classList.add("drag"); }));
   ["dragleave", "drop"].forEach((ev) => ndjsonDrop.addEventListener(ev, (e) => { e.preventDefault(); ndjsonDrop.classList.remove("drag"); }));
@@ -182,7 +293,10 @@
   document.getElementById("btn-scan-ndjson").addEventListener("click", async () => {
     const pasted = document.getElementById("ndjson-text").value.trim();
     if (!selectedNDJSON && !pasted) return showError("Select an .ndjson file or paste domains.");
-    showLoading("Checking domains...");
+    const t0 = startLiveTelemetry("App Privacy Log Scan", [
+      { id: "parse", label: "Parse NDJSON" },
+      { id: "match", label: "1,438 IOC Check" },
+    ]);
     try {
       let r;
       if (selectedNDJSON) {
@@ -190,22 +304,34 @@
         fd.append("file", selectedNDJSON);
         r = await fetch("/api/scan/ndjson", { method: "POST", body: fd });
       } else {
-        r = await fetch("/api/scan/ndjson", { method: "POST", headers: { "Content-Type": "text/plain" }, body: pasted });
+        r = await fetch("/api/scan/ndjson", {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: pasted,
+        });
       }
       const d = await r.json();
-      if (!r.ok) return showError(d.error || "Check failed.");
-      const pill = d.status === "matches" ? '<span class="pill pill-danger">Matches Detected</span>' : '<span class="pill pill-clean">No Matches</span>';
+      stopLiveTimer();
+      if (!r.ok) return showError(d.error || "NDJSON scan failed.");
+      const elapsed = formatMs(performance.now() - t0);
+      const pill = d.status === "matches"
+        ? '<span class="pill pill-danger">Matches Detected</span>'
+        : '<span class="pill pill-clean">No Matches</span>';
+
       let html =
-        '<div class="res-head"><strong>App Privacy</strong>' + pill + "</div>" +
+        '<div class="res-head"><strong>App Privacy Report</strong>' + pill + "</div>" +
         '<div class="stats">' +
-        "<span>Lines: <strong>" + d.linesParsed + "</strong></span>" +
-        "<span>Unique domains: <strong>" + d.uniqueDomains + "</strong></span>" +
+        "<span>Elapsed: <strong>" + elapsed + "</strong></span>" +
+        "<span>Lines: <strong>" + (d.linesParsed || 0) + "</strong></span>" +
+        "<span>Unique domains: <strong>" + (d.uniqueDomains || 0) + "</strong></span>" +
         "<span>Matches: <strong>" + (d.matches ? d.matches.length : 0) + "</strong></span>" +
         "</div>";
+
       if ((d.matches || []).length) {
         html += '<div class="list-group">' + d.matches.map((m) =>
-          '<div class="list-item"><div class="list-item-top"><span class="item-title">' + esc(m.indicator) + '</span><span class="pill pill-danger">Match</span></div>' +
-          '<div class="item-meta">' + esc(m.domain) + (m.bundleId ? " · " + esc(m.bundleId) : "") + "</div></div>"
+          '<div class="list-item"><div class="list-item-top"><span class="item-title">' + esc(m.indicator) +
+          '</span><span class="pill pill-danger">Match</span></div><div class="item-meta">' +
+          esc(m.domain) + (m.bundleID ? " · " + esc(m.bundleID) : "") + "</div></div>"
         ).join("") + "</div>";
       }
       if (d.status === "clean") html += '<div class="scope-note">No match does not prove a device is uncompromised.</div>';
@@ -216,25 +342,34 @@
     }
   });
 
-  // --- 3. Android USB (ADB) ---
+  // --- Android USB (ADB) ---
   document.getElementById("btn-scan-adb").addEventListener("click", async () => {
-    showLoading("Scanning connected Android...");
+    const t0 = startLiveTelemetry("Android USB Package Scan", [
+      { id: "adb", label: "ADB Handshake" },
+      { id: "pkgs", label: "Installed Packages" },
+      { id: "ioc", label: "614 Stalkerware IOCs" },
+    ]);
     try {
       const r = await fetch("/api/scan/adb", { method: "POST" });
       const d = await r.json();
+      stopLiveTimer();
       if (!r.ok) return showError(d.error || "ADB scan failed.");
-      let pill = '<span class="pill pill-clean">No Alerts</span>';
+      const elapsed = formatMs(performance.now() - t0);
+      let pill = '<span class="pill pill-clean">No Matches</span>';
       if (d.status === "matches") pill = '<span class="pill pill-danger">Alerts Detected</span>';
       else if (d.status !== "clean") pill = '<span class="pill pill-warn">Action Needed</span>';
+
       let html = '<div class="res-head"><strong>Android USB</strong>' + pill + "</div>";
       if (d.message) {
         html += '<div class="item-meta">' + esc(d.message) + "</div>";
       } else {
         html +=
           '<div class="stats">' +
-          "<span>Device: <strong>" + esc(d.deviceSerial) + "</strong></span>" +
-          "<span>Total apps: <strong>" + d.totalPackages + "</strong></span>" +
-          "<span>Sideloaded: <strong>" + d.sideloadedCount + "</strong></span>" +
+          "<span>Elapsed: <strong>" + elapsed + "</strong></span>" +
+          "<span>Device: <strong>" + esc(d.deviceSerial || "—") + "</strong></span>" +
+          "<span>Total apps: <strong>" + (d.totalPackages || 0) + "</strong></span>" +
+          "<span>User apps: <strong>" + (d.userPackages || 0) + "</strong></span>" +
+          "<span>Sideloaded: <strong>" + (d.sideloadedCount || 0) + "</strong></span>" +
           "<span>Alerts: <strong>" + (d.alerts ? d.alerts.length : 0) + "</strong></span>" +
           "</div>";
       }
@@ -253,64 +388,126 @@
     }
   });
 
-  // --- 4. Room Sweep ---
-  document.getElementById("btn-room-sweep").addEventListener("click", async () => {
+  // --- Room Sweep (Real SSE Live Stream) ---
+  function renderRoomSweepReport(d) {
+    stopLiveTimer();
+    const hosts = d.hosts || [];
+    const tn = document.getElementById("tele-network");
+    if (tn) tn.textContent = hosts.length + " hosts";
+
+    let html =
+      '<div class="res-head"><strong>Room Sweep · ' + esc(d.subnet) + '</strong><span class="pill pill-info">' + hosts.length + " devices</span></div>" +
+      '<div class="stats">' +
+      "<span>Local IP: <strong>" + esc(d.localIP || "—") + "</strong></span>" +
+      "<span>Gateway: <strong>" + esc(d.gatewayIP || "—") + "</strong></span>" +
+      "<span>Elapsed: <strong>" + formatMs(d.durationMs || 0) + "</strong></span>" +
+      "</div>";
+
+    if ((d.routerChecks || []).length) {
+      html += '<div class="list-group">' + d.routerChecks.map((c) => {
+        const pc = c.status === "high" ? "pill-danger" : c.status === "warn" ? "pill-warn" : "pill-clean";
+        const lbl = c.status === "high" ? "Risk" : c.status === "warn" ? "Review" : "Clean";
+        return '<div class="list-item"><div class="list-item-top"><span class="item-title">' + esc(c.label) + '</span><span class="pill ' + pc + '">' + lbl + '</span></div><div class="item-meta">' + esc(c.detail) + "</div></div>";
+      }).join("") + "</div>";
+    }
+
+    if (hosts.length) {
+      html += '<div class="list-group">' + hosts.map((h) => {
+        const tags = [];
+        if (h.isGateway) tags.push('<span class="pill pill-info">Router</span>');
+        if (h.isLocal) tags.push('<span class="pill pill-clean">This device</span>');
+        const sub = [h.hostname, h.vendor, h.mac].filter(Boolean).join(" · ");
+        const ports = (h.openPorts || []).map((p) =>
+          '<span class="port-tag ' + esc(p.risk) + '">' + p.port + " " + esc(p.service) + "</span>"
+        ).join("");
+        const alerts = (h.alerts || []).length ? '<div class="item-meta">' + h.alerts.map(esc).join(" · ") + "</div>" : "";
+        return '<div class="list-item"><div class="list-item-top"><span class="item-title">' + esc(h.ip) + '</span><div style="display:flex;gap:6px">' + tags.join("") + "</div></div>" +
+          (sub ? '<div class="item-meta">' + esc(sub) + "</div>" : "") +
+          (ports ? '<div class="port-row">' + ports + "</div>" : "") +
+          alerts + "</div>";
+      }).join("") + "</div>";
+    }
+    resultsEl.classList.remove("hidden");
+    resultsEl.innerHTML = html;
+  }
+
+  async function runRoomSweepStream() {
     const subnet = document.getElementById("sweep-subnet").value.trim();
-    showLoading("Sweeping local LAN...");
+    startLiveTelemetry("Room Sweep · Live LAN Telemetry", [
+      { id: "arp", label: "ARP Table" },
+      { id: "probe", label: "254 Host Port Sweep" },
+      { id: "resolve", label: "Host & Router Checks" },
+    ]);
+
     try {
-      const r = await fetch("/api/tools/room-sweep", {
+      const r = await fetch("/api/tools/room-sweep/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subnet }),
       });
-      const d = await r.json();
-      if (!r.ok) return showError(d.error || "Room Sweep failed.");
-      const hosts = d.hosts || [];
-      let html =
-        '<div class="res-head"><strong>Room Sweep · ' + esc(d.subnet) + '</strong><span class="pill pill-info">' + hosts.length + ' devices</span></div>' +
-        '<div class="stats">' +
-        "<span>Local IP: <strong>" + esc(d.localIP || "—") + "</strong></span>" +
-        "<span>Gateway: <strong>" + esc(d.gatewayIP || "—") + "</strong></span>" +
-        "<span>Time: <strong>" + (d.durationMs / 1000).toFixed(1) + "s</strong></span>" +
-        "</div>";
-
-      if ((d.routerChecks || []).length) {
-        html += '<div class="list-group">' + d.routerChecks.map((c) => {
-          const pc = c.status === "high" ? "pill-danger" : c.status === "warn" ? "pill-warn" : "pill-clean";
-          const lbl = c.status === "high" ? "Risk" : c.status === "warn" ? "Review" : "Clean";
-          return '<div class="list-item"><div class="list-item-top"><span class="item-title">' + esc(c.label) + '</span><span class="pill ' + pc + '">' + lbl + '</span></div><div class="item-meta">' + esc(c.detail) + "</div></div>";
-        }).join("") + "</div>";
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({ error: "Room Sweep failed." }));
+        return showError(err.error || "Room Sweep failed.");
       }
 
-      if (hosts.length) {
-        html += '<div class="list-group">' + hosts.map((h) => {
-          const tags = [];
-          if (h.isGateway) tags.push('<span class="pill pill-info">Router</span>');
-          if (h.isLocal) tags.push('<span class="pill pill-clean">This device</span>');
-          const sub = [h.hostname, h.vendor, h.mac].filter(Boolean).join(" · ");
-          const ports = (h.openPorts || []).map((p) =>
-            '<span class="port-tag ' + esc(p.risk) + '">' + p.port + " " + esc(p.service) + "</span>"
-          ).join("");
-          const alerts = (h.alerts || []).length ? '<div class="item-meta">' + h.alerts.map(esc).join(" · ") + "</div>" : "";
-          return '<div class="list-item"><div class="list-item-top"><span class="item-title">' + esc(h.ip) + '</span><div style="display:flex;gap:6px">' + tags.join("") + "</div></div>" +
-            (sub ? '<div class="item-meta">' + esc(sub) + "</div>" : "") +
-            (ports ? '<div class="port-row">' + ports + "</div>" : "") +
-            alerts + "</div>";
-        }).join("") + "</div>";
+      const reader = r.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let finished = false;
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf("\n\n")) !== -1) {
+          const chunk = buf.slice(0, idx);
+          buf = buf.slice(idx + 2);
+          let evType = "message";
+          let dataStr = "";
+          chunk.split("\n").forEach((line) => {
+            if (line.startsWith("event:")) evType = line.slice(6).trim();
+            else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+          });
+          if (!dataStr) continue;
+          const payload = JSON.parse(dataStr);
+          if (evType === "progress") {
+            const pct = payload.total ? Math.round((payload.probed / payload.total) * 100) : 0;
+            updateTelemetryStage(payload.stage, payload.detail, pct);
+          } else if (evType === "done") {
+            finished = true;
+            renderRoomSweepReport(payload);
+          } else if (evType === "error") {
+            finished = true;
+            showError(payload.error || "Room Sweep failed.");
+          }
+        }
       }
-      resultsEl.classList.remove("hidden");
-      resultsEl.innerHTML = html;
+      if (!finished) showError("Room Sweep stream ended unexpectedly.");
     } catch (e) {
       showError(e.message || "Request failed.");
     }
-  });
+  }
 
-  // --- 5. PassGen ---
+  document.getElementById("btn-room-sweep").addEventListener("click", runRoomSweepStream);
+
+  // --- PassGen ---
   const pgModes = document.querySelectorAll("[data-pgmode]");
   const pgLen = document.getElementById("pg-length");
   const pgWords = document.getElementById("pg-words");
-  pgLen.addEventListener("input", () => { document.getElementById("pg-len-val").textContent = pgLen.value; });
-  pgWords.addEventListener("input", () => { document.getElementById("pg-words-val").textContent = pgWords.value; });
+
+  pgLen.addEventListener("input", () => {
+    document.getElementById("pg-len-val").textContent = pgLen.value;
+    runPassGen();
+  });
+  pgWords.addEventListener("input", () => {
+    document.getElementById("pg-words-val").textContent = pgWords.value;
+    runPassGen();
+  });
+  ["pg-upper", "pg-lower", "pg-digits", "pg-symbols", "pg-noambig", "pg-cap", "pg-num", "pg-sep"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", runPassGen);
+  });
 
   pgModes.forEach((b) => {
     b.addEventListener("click", () => {
@@ -392,11 +589,14 @@
     copyText(document.getElementById("pass-output").textContent, e.currentTarget);
   });
 
-  // --- 6. Scam Shield ---
+  // --- Scam Shield ---
   document.getElementById("btn-scam-check").addEventListener("click", async () => {
     const input = document.getElementById("scam-input").value.trim();
     if (!input) return showError("Enter a URL or domain to inspect.");
-    showLoading("Inspecting link...");
+    const t0 = startLiveTelemetry("Scam Shield · Link Inspector", [
+      { id: "parse", label: "Homograph & IOCs" },
+      { id: "live", label: "DNS, TLS & Redirects" },
+    ]);
     try {
       const r = await fetch("/api/tools/scam-shield", {
         method: "POST",
@@ -404,7 +604,9 @@
         body: JSON.stringify({ input, live: document.getElementById("scam-live").checked }),
       });
       const d = await r.json();
+      stopLiveTimer();
       if (!r.ok) return showError(d.error || "Link check failed.");
+      const elapsed = formatMs(performance.now() - t0);
       const pill = d.verdict === "high"
         ? '<span class="pill pill-danger">High Risk (' + d.score + '/100)</span>'
         : d.verdict === "caution"
@@ -412,13 +614,13 @@
           : '<span class="pill pill-clean">Clean (' + d.score + '/100)</span>';
 
       let html = '<div class="res-head"><strong>' + esc(d.host) + "</strong>" + pill + "</div>";
-      const stats = [];
+      const stats = ["<span>Elapsed: <strong>" + elapsed + "</strong></span>"];
       if (d.dnsIPs && d.dnsIPs.length) stats.push("<span>DNS: <strong>" + esc(d.dnsIPs.join(", ")) + "</strong></span>");
       if (d.tlsValid !== undefined && d.tlsValid !== null) {
         stats.push("<span>TLS: <strong>" + (d.tlsValid ? (esc(d.tlsIssuer || "Valid") + (d.tlsExpiresIn != null ? " (" + d.tlsExpiresIn + "d)" : "")) : "Invalid") + "</strong></span>");
       }
       if (d.finalURL) stats.push("<span>Final URL: <strong>" + esc(d.finalURL) + "</strong></span>");
-      if (stats.length) html += '<div class="stats">' + stats.join("") + "</div>";
+      html += '<div class="stats">' + stats.join("") + "</div>";
 
       html += '<div class="list-group">' + (d.signals || []).map((s) => {
         const pc = s.severity === "high" ? "pill-danger" : s.severity === "warn" ? "pill-warn" : "pill-clean";
@@ -432,7 +634,7 @@
     }
   });
 
-  // --- 7. Photo Cleaner ---
+  // --- Photo Cleaner ---
   const photoInput = document.getElementById("photo-file");
   const photoDrop = document.getElementById("dropzone-photo");
   const photoLabel = document.getElementById("photo-file-label");
@@ -440,13 +642,18 @@
   async function processPhoto(file) {
     if (!file) return;
     photoLabel.textContent = "Cleaning " + file.name + "...";
-    showLoading("Stripping EXIF & GPS locally...");
+    const t0 = startLiveTelemetry("Photo Cleaner · Local Strip", [
+      { id: "parse", label: "Inspect Segments" },
+      { id: "strip", label: "Strip EXIF & GPS" },
+    ]);
     try {
       const fd = new FormData();
       fd.append("file", file);
       const r = await fetch("/api/tools/photo-clean", { method: "POST", body: fd });
       const d = await r.json();
-      if (!r.ok) return showError(d.error || "Could not clean photo.");
+      stopLiveTimer();
+      if (!r.ok) return showError(d.error || "Photo clean failed.");
+      const elapsed = formatMs(performance.now() - t0);
       photoLabel.textContent = "Cleaned: " + d.cleanFilename;
 
       const bytes = Uint8Array.from(atob(d.dataBase64), (c) => c.charCodeAt(0));
@@ -462,6 +669,7 @@
       let html =
         '<div class="res-head"><strong>' + esc(d.cleanFilename) + "</strong>" + pill + "</div>" +
         '<div class="stats">' +
+        "<span>Elapsed: <strong>" + elapsed + "</strong></span>" +
         "<span>Format: <strong>" + esc(d.format) + "</strong></span>" +
         "<span>Original: <strong>" + formatBytes(d.originalBytes) + "</strong></span>" +
         "<span>Cleaned: <strong>" + formatBytes(d.cleanedBytes) + "</strong></span>" +
@@ -493,9 +701,7 @@
     }
   });
 
-
   // --- Detected backup chips for hardening tools ---
-  let detectedList = [];
   function renderDetectedChips() {
     [["hard-detected", "hard-path"], ["pers-detected", "pers-path"]].forEach(([chipId, inputId]) => {
       const box = document.getElementById(chipId);
@@ -555,8 +761,10 @@
     ).join("") + "</div>";
   }
 
-  function deviceStats(d) {
+  function deviceStats(d, elapsed) {
     const bits = [];
+    if (elapsed) bits.push("<span>Elapsed: <strong>" + esc(elapsed) + "</strong></span>");
+    if (d.checks && d.checks.length) bits.push("<span>Checks: <strong>" + d.checks.length + "</strong></span>");
     if (d.device) bits.push("<span>Device: <strong>" + esc(d.device) + "</strong></span>");
     if (d.model && d.source === "iphone") bits.push("<span>Model: <strong>" + esc(d.model) + "</strong></span>");
     if (d.osVersion) bits.push("<span>System: <strong>" + esc(d.osVersion) + "</strong></span>");
@@ -575,7 +783,7 @@
     return d;
   }
 
-  // --- 8. Hardening Check ---
+  // --- Hardening Check ---
   bindSourceToggle("data-hsrc", (v) => {
     document.getElementById("hard-iphone").classList.toggle("hidden", v !== "iphone");
     document.getElementById("hard-android").classList.toggle("hidden", v !== "android");
@@ -584,12 +792,18 @@
   async function runHardening(source) {
     const path = document.getElementById("hard-path").value.trim();
     if (source === "iphone" && !path) return showError("Enter a local iPhone backup folder path.");
-    showLoading("Checking posture...");
+    const t0 = startLiveTelemetry("Hardening Check · " + (source === "iphone" ? "iPhone" : "Android"),
+      source === "iphone"
+        ? [{ id: "plist", label: "Manifest & Info Plist" }, { id: "enc", label: "Backup Encryption" }, { id: "prof", label: "Profiles & Certs" }]
+        : [{ id: "adb", label: "USB Handshake" }, { id: "sec", label: "Bootloader & Lock" }, { id: "ca", label: "User CAs & Patch" }]
+    );
     try {
       const d = await postSource("/api/tools/hardening", source, path);
+      stopLiveTimer();
+      const elapsed = formatMs(performance.now() - t0);
       let html = '<div class="res-head"><strong>Hardening Check · ' + (source === "iphone" ? "iPhone" : "Android") + "</strong>" + statusPill(d) + "</div>";
       if (d.message) html += '<div class="item-meta">' + esc(d.message) + "</div>";
-      html += deviceStats(d);
+      html += deviceStats(d, elapsed);
       html += checkRows(d.checks);
       html += namedGroup("Profiles & certificates", d.profiles);
       resultsEl.classList.remove("hidden");
@@ -601,7 +815,7 @@
   document.getElementById("btn-hard-iphone").addEventListener("click", () => runHardening("iphone"));
   document.getElementById("btn-hard-android").addEventListener("click", () => runHardening("android"));
 
-  // --- 9. Persistence Inspector ---
+  // --- Persistence Inspector ---
   bindSourceToggle("data-psrc", (v) => {
     document.getElementById("pers-iphone").classList.toggle("hidden", v !== "iphone");
     document.getElementById("pers-android").classList.toggle("hidden", v !== "android");
@@ -610,12 +824,18 @@
   async function runPersistence(source) {
     const path = document.getElementById("pers-path").value.trim();
     if (source === "iphone" && !path) return showError("Enter a local iPhone backup folder path.");
-    showLoading("Inspecting persistence...");
+    const t0 = startLiveTelemetry("Persistence Inspector · " + (source === "iphone" ? "iPhone" : "Android"),
+      source === "iphone"
+        ? [{ id: "prof", label: "Config Profiles" }, { id: "apps", label: "Installed App IDs" }]
+        : [{ id: "admins", label: "Device Admins" }, { id: "acc", label: "Accessibility" }, { id: "net", label: "VPN & Proxy" }]
+    );
     try {
       const d = await postSource("/api/tools/persistence", source, path);
+      stopLiveTimer();
+      const elapsed = formatMs(performance.now() - t0);
       let html = '<div class="res-head"><strong>Persistence Inspector · ' + (source === "iphone" ? "iPhone" : "Android") + "</strong>" + statusPill(d) + "</div>";
       if (d.message) html += '<div class="item-meta">' + esc(d.message) + "</div>";
-      html += deviceStats(d);
+      html += deviceStats(d, elapsed);
       html += checkRows(d.checks);
       if (source === "android") {
         html += namedGroup("Device admins", d.deviceAdmins);
@@ -635,7 +855,7 @@
   document.getElementById("btn-pers-iphone").addEventListener("click", () => runPersistence("iphone"));
   document.getElementById("btn-pers-android").addEventListener("click", () => runPersistence("android"));
 
-  // --- 10. Lockdown Guide (progress stored locally only) ---
+  // --- Lockdown Guide (progress stored locally only) ---
   let lockSrc = "ios";
   let lockGuide = null;
   const LOCK_KEY = "solwhale.lockdown.v1";
@@ -683,9 +903,10 @@
 
   function openHashTab() {
     const tab = (location.hash || "").replace("#", "");
-    if (tab && panels[tab]) {
-      const btn = document.querySelector('.nav-row[data-tab="' + tab + '"]');
-      if (btn && !btn.classList.contains("active")) btn.click();
+    if (tab === "backup" || tab === "ndjson" || tab === "adb") {
+      activateTab("spyware", tab);
+    } else if (tab && panels[tab]) {
+      activateTab(tab);
     }
   }
   window.addEventListener("hashchange", openHashTab);
