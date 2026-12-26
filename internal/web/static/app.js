@@ -17,12 +17,28 @@
   let passMode = "password";
   let liveTimerRAF = null;
 
+  const csrfMeta = document.querySelector('meta[name="solwhale-csrf"]');
+  const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") || "" : "";
+  const rawFetch = window.fetch.bind(window);
+  function fetch(input, init) {
+    const opts = init ? Object.assign({}, init) : {};
+    const method = String(opts.method || "GET").toUpperCase();
+    const urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    if (csrfToken && method !== "GET" && method !== "HEAD" && urlStr.startsWith("/api/")) {
+      const hdrs = new Headers(opts.headers || {});
+      hdrs.set("X-SolWhale-Token", csrfToken);
+      opts.headers = hdrs;
+    }
+    return rawFetch(input, opts);
+  }
+
   function esc(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function formatBytes(n) {

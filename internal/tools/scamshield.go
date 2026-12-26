@@ -89,6 +89,10 @@ func CheckURL(ctx context.Context, req ScamShieldRequest, domIdx *indicators.Dom
 	if err != nil || u.Hostname() == "" {
 		return nil, errors.New("could not parse URL or domain")
 	}
+	scheme := strings.ToLower(u.Scheme)
+	if scheme != "http" && scheme != "https" {
+		return nil, errors.New("only http and https URLs are supported")
+	}
 
 	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
 	score := 0
@@ -165,55 +169,91 @@ func CheckURL(ctx context.Context, req ScamShieldRequest, domIdx *indicators.Dom
 		Host:       host,
 	}
 
-	// 10. Optional live DNS / TLS / Redirect check
+	// 10. Optional live DNS / TLS / Redirect check (SSRF-hardened)
 	if req.Live && net.ParseIP(host) == nil {
 		lctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 		defer cancel()
 
 		ips, err := net.DefaultResolver.LookupHost(lctx, host)
+		blockedPrivate := false
 		if err != nil {
 			addSignal("warn", "DNS lookup failed", "Domain did not resolve from this machine", 20)
 		} else {
+			for _, ipStr := range ips {
+				if isPrivateOrReservedIP(net.ParseIP(ipStr)) {
+					blockedPrivate = true
+					break
+				}
+			}
 			if len(ips) > 4 {
 				ips = ips[:4]
 			}
 			report.DNSIPs = ips
-		}
-
-		// TLS handshake check
-		dialer := &net.Dialer{Timeout: 3 * time.Second}
-		conn, tlsErr := tls.DialWithDialer(dialer, "tcp", net.JoinHostPort(host, "443"), &tls.Config{
-			ServerName: host,
-			MinVersion: tls.VersionTLS12,
-		})
-		if tlsErr == nil {
-			defer conn.Close()
-			state := conn.ConnectionState()
-			valid := true
-			report.TLSValid = &valid
-			if len(state.PeerCertificates) > 0 {
-				cert := state.PeerCertificates[0]
-				if len(cert.Issuer.Organization) > 0 {
-					report.TLSIssuer = cert.Issuer.Organization[0]
-				} else {
-					report.TLSIssuer = cert.Issuer.CommonName
-				}
-				days := int(time.Until(cert.NotAfter).Hours() / 24)
-				report.TLSExpiresIn = &days
+			if blockedPrivate {
+				addSignal("high", "Private or loopback IP blocked", "Domain resolves to a private, loopback, or reserved network address", 50)
 			}
-		} else if len(report.DNSIPs) > 0 {
-			valid := false
-			report.TLSValid = &valid
-			addSignal("warn", "TLS handshake issue", tlsErr.Error(), 25)
 		}
 
-		// Lightweight HEAD redirect check
-		if len(report.DNSIPs) > 0 {
+		// TLS handshake check (uses safeDialContext to prevent SSRF/DNS rebinding)
+		if !blockedPrivate && len(report.DNSIPs) > 0 {
+			rawConn, dialErr := safeDialContext(lctx, "tcp", net.JoinHostPort(host, "443"))
+			if dialErr == nil {
+				tlsConn := tls.Client(rawConn, &tls.Config{
+					ServerName: host,
+					MinVersion: tls.VersionTLS12,
+				})
+				tlsErr := tlsConn.HandshakeContext(lctx)
+				if tlsErr == nil {
+					state := tlsConn.ConnectionState()
+					valid := true
+					report.TLSValid = &valid
+					if len(state.PeerCertificates) > 0 {
+						cert := state.PeerCertificates[0]
+						if len(cert.Issuer.Organization) > 0 {
+							report.TLSIssuer = cert.Issuer.Organization[0]
+						} else {
+							report.TLSIssuer = cert.Issuer.CommonName
+						}
+						days := int(time.Until(cert.NotAfter).Hours() / 24)
+						report.TLSExpiresIn = &days
+					}
+				} else {
+					valid := false
+					report.TLSValid = &valid
+					addSignal("warn", "TLS handshake issue", tlsErr.Error(), 25)
+				}
+				_ = tlsConn.Close()
+			} else {
+				valid := false
+				report.TLSValid = &valid
+				addSignal("warn", "TLS handshake issue", dialErr.Error(), 25)
+			}
+		}
+
+		// Lightweight HEAD redirect check (SSRF-hardened across all redirect hops)
+		if !blockedPrivate && len(report.DNSIPs) > 0 {
+			transport := &http.Transport{
+				DialContext:         safeDialContext,
+				TLSHandshakeTimeout: 3 * time.Second,
+				DisableKeepAlives:   true,
+			}
 			client := &http.Client{
-				Timeout: 3 * time.Second,
-				CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				Timeout:   3 * time.Second,
+				Transport: transport,
+				CheckRedirect: func(r *http.Request, via []*http.Request) error {
 					if len(via) >= 5 {
 						return http.ErrUseLastResponse
+					}
+					sc := strings.ToLower(r.URL.Scheme)
+					if sc != "http" && sc != "https" {
+						return errors.New("blocked non-http redirect scheme")
+					}
+					rh := strings.ToLower(strings.TrimSuffix(r.URL.Hostname(), "."))
+					if rh == "" || rh == "localhost" {
+						return errors.New("blocked redirect to local host")
+					}
+					if ip := net.ParseIP(rh); ip != nil && isPrivateOrReservedIP(ip) {
+						return errors.New("blocked redirect to private IP")
 					}
 					return nil
 				},
@@ -283,4 +323,77 @@ func hasMixedScripts(s string) bool {
 		}
 	}
 	return hasASCII && hasNonASCII
+}
+
+var extraReservedCIDRs = func() []*net.IPNet {
+	cidrs := []string{
+		"0.0.0.0/8",
+		"100.64.0.0/10",
+		"192.0.0.0/24",
+		"192.0.2.0/24",
+		"198.18.0.0/15",
+		"198.51.100.0/24",
+		"203.0.113.0/24",
+		"240.0.0.0/4",
+		"255.255.255.255/32",
+		"100::/64",
+		"2001:db8::/32",
+	}
+	out := make([]*net.IPNet, 0, len(cidrs))
+	for _, c := range cidrs {
+		_, ipnet, err := net.ParseCIDR(c)
+		if err == nil {
+			out = append(out, ipnet)
+		}
+	}
+	return out
+}()
+
+func isPrivateOrReservedIP(ip net.IP) bool {
+	if ip == nil {
+		return true
+	}
+	if v4 := ip.To4(); v4 != nil {
+		ip = v4
+	}
+	if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() || ip.IsInterfaceLocalMulticast() {
+		return true
+	}
+	for _, n := range extraReservedCIDRs {
+		if n.Contains(ip) {
+			return true
+		}
+	}
+	return false
+}
+
+func safeDialContext(ctx context.Context, network, addr string) (net.Conn, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return nil, err
+	}
+	if strings.EqualFold(strings.TrimSuffix(host, "."), "localhost") {
+		return nil, errors.New("blocked dial to localhost")
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		if isPrivateOrReservedIP(ip) {
+			return nil, errors.New("blocked dial to private or reserved IP")
+		}
+		d := &net.Dialer{Timeout: 3 * time.Second}
+		return d.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+	}
+	ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+	if err != nil {
+		return nil, err
+	}
+	if len(ips) == 0 {
+		return nil, errors.New("no DNS addresses returned")
+	}
+	for _, ipAddr := range ips {
+		if isPrivateOrReservedIP(ipAddr.IP) {
+			return nil, errors.New("blocked dial to private or reserved IP")
+		}
+	}
+	d := &net.Dialer{Timeout: 3 * time.Second}
+	return d.DialContext(ctx, network, net.JoinHostPort(ips[0].IP.String(), port))
 }

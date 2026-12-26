@@ -2,15 +2,20 @@ package web
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/subtle"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
 	"net"
 	"net/http"
+	"net/url"
 	"os/exec"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -29,6 +34,16 @@ type Server struct {
 	DomainIdx  *indicators.DomainIndex
 	StalkerIdx *indicators.StalkerwareIndex
 	ADBRunner  android.Runner
+	BoundAddr  string
+	CSRFToken  string
+}
+
+func generateCSRFToken() string {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		panic("failed to generate CSRF token: " + err.Error())
+	}
+	return hex.EncodeToString(b)
 }
 
 func NewServer(domIdx *indicators.DomainIndex, stalkerIdx *indicators.StalkerwareIndex, runner android.Runner) *Server {
@@ -39,6 +54,7 @@ func NewServer(domIdx *indicators.DomainIndex, stalkerIdx *indicators.Stalkerwar
 		DomainIdx:  domIdx,
 		StalkerIdx: stalkerIdx,
 		ADBRunner:  runner,
+		CSRFToken:  generateCSRFToken(),
 	}
 }
 
@@ -63,28 +79,127 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/tools/hardening", s.handleHardening)
 	mux.HandleFunc("/api/tools/persistence", s.handlePersistence)
 	mux.HandleFunc("/api/tools/lockdown-guide", s.handleLockdownGuide)
-	mux.Handle("/", fileServer)
+	indexBytes, err := fs.ReadFile(sub, "index.html")
+	if err != nil {
+		panic(err)
+	}
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-store")
+			metaTag := fmt.Sprintf("<head>\n  <meta name=\"solwhale-csrf\" content=\"%s\">", s.CSRFToken)
+			body := strings.Replace(string(indexBytes), "<head>", metaTag, 1)
+			_, _ = io.WriteString(w, body)
+			return
+		}
+		fileServer.ServeHTTP(w, r)
+	})
 
-	return withSecurityHeaders(mux)
+	return s.withSecurityHeaders(mux)
 }
 
-func withSecurityHeaders(next http.Handler) http.Handler {
+func isLoopbackHost(host string) bool {
+	h := strings.ToLower(strings.TrimSpace(host))
+	if h == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(h)
+	return ip != nil && ip.IsLoopback()
+}
+
+func validateLoopbackAddr(addr string) error {
+	host, portStr, err := net.SplitHostPort(addr)
+	if err != nil {
+		return fmt.Errorf("invalid bind address %q: %w", addr, err)
+	}
+	if !isLoopbackHost(host) {
+		return fmt.Errorf("refusing to bind to non-loopback address %q (only 127.0.0.1, ::1, or localhost allowed)", addr)
+	}
+	if portStr != "" {
+		port, err := strconv.Atoi(portStr)
+		if err != nil || port < 0 || port > 65535 {
+			return fmt.Errorf("invalid port in bind address %q", addr)
+		}
+	}
+	return nil
+}
+
+func isAllowedHost(hostHeader, boundAddr string) bool {
+	if hostHeader == "" {
+		return false
+	}
+	h, portStr, err := net.SplitHostPort(hostHeader)
+	if err != nil {
+		// Bare host without port
+		if strings.ContainsAny(hostHeader, ":/@ ") {
+			return false
+		}
+		h = hostHeader
+		portStr = ""
+	} else {
+		p, perr := strconv.Atoi(portStr)
+		if perr != nil || p < 1 || p > 65535 {
+			return false
+		}
+	}
+	if !isLoopbackHost(h) {
+		return false
+	}
+	if boundAddr != "" {
+		_, boundPort, err := net.SplitHostPort(boundAddr)
+		if err != nil || portStr != boundPort {
+			return false
+		}
+	}
+	return true
+}
+
+func isAllowedOrigin(origin, hostHeader, boundAddr string) bool {
+	u, err := url.Parse(origin)
+	if err != nil || u.Scheme != "http" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" {
+		return false
+	}
+	if !isAllowedHost(u.Host, boundAddr) {
+		return false
+	}
+	if boundAddr != "" {
+		_, oPort, err := net.SplitHostPort(u.Host)
+		_, bPort, berr := net.SplitHostPort(boundAddr)
+		if err != nil || berr != nil || oPort != bPort {
+			return false
+		}
+	} else if hostHeader != "" && !strings.EqualFold(u.Host, hostHeader) {
+		return false
+	}
+	return true
+}
+
+func (s *Server) withSecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
 
-		host := r.Host
-		if host != "" && !strings.HasPrefix(host, "127.0.0.1:") && host != "127.0.0.1" && !strings.HasPrefix(host, "localhost:") && host != "localhost" {
+		if !isAllowedHost(r.Host, s.BoundAddr) {
 			http.Error(w, "Invalid Host header", http.StatusForbidden)
 			return
 		}
-		if r.Method == http.MethodPost {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			origin := r.Header.Get("Origin")
-			if origin != "" && !strings.HasPrefix(origin, "http://127.0.0.1:") && !strings.HasPrefix(origin, "http://localhost:") {
+			if origin != "" && !isAllowedOrigin(origin, r.Host, s.BoundAddr) {
 				http.Error(w, "Cross-origin requests blocked", http.StatusForbidden)
 				return
+			}
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				tok := r.Header.Get("X-SolWhale-Token")
+				if s.CSRFToken == "" || subtle.ConstantTimeCompare([]byte(tok), []byte(s.CSRFToken)) != 1 {
+					http.Error(w, "Missing or invalid CSRF token", http.StatusForbidden)
+					return
+				}
 			}
 		}
 
@@ -399,10 +514,14 @@ func ListenAndServe(ctx context.Context, addr string, openBrowser bool, srv *Ser
 	if addr == "" {
 		addr = "127.0.0.1:0"
 	}
+	if err := validateLoopbackAddr(addr); err != nil {
+		return err
+	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
 	}
+	srv.BoundAddr = ln.Addr().String()
 	url := fmt.Sprintf("http://%s/", ln.Addr().String())
 	fmt.Printf("SolWhale Desktop v%s running locally at %s\n", AppVersion, url)
 	fmt.Println("All data stays on this machine. Press Ctrl+C to stop.")
